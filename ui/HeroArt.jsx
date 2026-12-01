@@ -86,8 +86,8 @@ function loadRenderer() {
           });
           return <group ref={group}>
             {paths.map((path,i) => <group key={i}>
-              <Line points={path} lineWidth={1.15} color={light ? "#486c5c" : "#51c8b4"} opacity={light ? .55 : .52} transparent/>
-              <mesh ref={el => { particles.current[i] = el; }}><sphereGeometry args={[.028,8,6]}/><meshBasicMaterial color={light ? "#05614b" : "#b3ffe6"}/></mesh>
+              <Line points={path} lineWidth={1.15} color={light ? "#0F766E" : "#51c8b4"} opacity={light ? .55 : .52} transparent/>
+              <mesh ref={el => { particles.current[i] = el; }}><sphereGeometry args={[.028,8,6]}/><meshBasicMaterial color={light ? "#0D9488" : "#b3ffe6"}/></mesh>
             </group>)}
             {nodes.map(({pos,label},i) => <group key={label} position={pos}>
               <mesh position={[0,0,0]} onPointerOver={() => { hovered.current=i; }} onPointerOut={() => { hovered.current=-1; }}>
@@ -105,7 +105,7 @@ function loadRenderer() {
               </mesh>
               <mesh scale={1.32} rotation={[.48,.3,.4]}>
                 {shape==="cube" ? <boxGeometry args={[.20,.20,.20]}/> : <octahedronGeometry args={[.16]}/>}
-                <meshBasicMaterial color={light ? "#466c60" : color} wireframe transparent opacity={.44}/>
+                <meshBasicMaterial color={light ? "#475569" : color} wireframe transparent opacity={.44}/>
               </mesh>
             </group>)}
           </group>;

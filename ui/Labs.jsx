@@ -64,7 +64,7 @@ export function About() {
           <div className="lab-path" aria-label="Provisioning sequence">
             {systems.map((system,i) => <div key={system} className={'lab-node'+(step > i ? ' done':'')}><span aria-hidden="true">{step > i ? '✓' : String(i+1).padStart(2,'0')}</span><strong>{system}</strong></div>)}
           </div>
-          <div className="lab-log"><div><span>EVENT LOG</span><span>JSON</span></div><pre ref={outputRef} tabIndex={0} aria-label="Simulated JSON event output">{JSON.stringify({identity:flow.identity, event:flow.event, operations: systems.slice(0, step).map((system,i) => ({system, action:flow.actions[i]}))},null,2)}</pre></div>
+          <div className="lab-log"><div><span>EVENT LOG</span><span>JSON</span></div><pre ref={outputRef} tabIndex={0} aria-label="Simulated JSON event output">{JSON.stringify({identity:flow.identity, event:flow.event, operations: systems.slice(0, step).map((system,i) => ({system, action:flow.actions[i]}))},null,2).split(/("[^"]*"(?=:))/g).map((part,i)=>i % 2 ? <span className="log-key" key={i}>{part}</span> : part)}</pre></div>
           <span className="lab-outcome" role="status">{step === 3 ? flow.result+' · 3 systems processed' : run ? 'Processing employee event…' : 'Ready to simulate'}</span>
         </div>
       </div>

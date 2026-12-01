@@ -81,3 +81,8 @@
   .lab-node.done span { animation:lab-arrival .35s ease-out; }
   @keyframes lab-arrival { from { transform:perspective(80px) rotateY(75deg) translateY(3px); } }
 }
+
+.lab-log pre { color:var(--accent); }
+.lab-log .log-key { color:var(--cyan); font-weight:600; }
+.lab-log > div { background:var(--panel); }
+.lab-tags li { color:var(--cyan); background:var(--bg); }

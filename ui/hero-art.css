@@ -1,9 +1,9 @@
 .nt-art {
-  --nt-tint: #67ecbf;
-  --nt-stroke: rgb(117 211 195 / .24);
-  --nt-ghost: rgb(97 187 174 / .085);
-  --nt-type: #c3e4d9;
-  --nt-glass: rgb(12 31 35 / .88);
+  --nt-tint:var(--brand);
+  --nt-stroke:color-mix(in srgb,var(--accent) 33%,transparent);
+  --nt-ghost:color-mix(in srgb,var(--cyan) 13%,transparent);
+  --nt-type:var(--ink);
+  --nt-glass:var(--panel);
   position: relative;
   isolation: isolate;
   align-self: center;
@@ -13,20 +13,13 @@
   place-items: center;
   perspective: 1000px;
 }
-.nt-art-light {
-  --nt-tint: #246e52;
-  --nt-stroke: rgb(46 105 80 / .26);
-  --nt-ghost: rgb(65 123 86 / .12);
-  --nt-type: #254e3d;
-  --nt-glass: rgb(247 246 232 / .92);
-}
 .nt-aura, .nt-grid {
   position: absolute;
   inset: 0 -2%;
   pointer-events: none;
 }
 .nt-aura {
-  background: radial-gradient(ellipse at 54% 49%, rgb(43 135 110 / .24), transparent 61%);
+  background: radial-gradient(ellipse at 54% 49%, color-mix(in srgb,var(--brand) 9%,transparent), transparent 61%);
 }
 .nt-grid {
   background-image: radial-gradient(var(--nt-stroke) .9px, transparent 1px);
@@ -104,7 +97,7 @@
   position: relative;
   width: 100%; height: 100%;
   padding: 3px;
-  background: linear-gradient(138deg, #a8f6d6 0%, #48766d 35%, #203d40 62%, #75cba9 100%);
+  background: linear-gradient(138deg,var(--brand),var(--line) 48%,var(--cyan));
   clip-path: polygon(var(--nt-cut) 0, 100% 0, 100% calc(100% - var(--nt-cut)), calc(100% - var(--nt-cut)) 100%, 0 100%, 0 var(--nt-cut));
 }
 .nt-art .nt-frame img {
