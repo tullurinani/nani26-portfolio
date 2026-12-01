@@ -17,7 +17,7 @@ const profile = {
   github: 'https://github.com/tullurinani', linkedin: 'https://www.linkedin.com/in/nanitulluri/',
   whatsapp: 'https://wa.me/917675851745', resume: './assets/Nani-Tulluri-Resume.pdf'
 };
-const sections = [['About','about'],['Experience','experience'],['Skills','skills'],['Projects','projects'],['Learning notes','notes'],['Contact','contact']];
+const sections = [['About','about'],['Practice labs','experience'],['Skills','skills'],['Projects','projects'],['Learning notes','notes'],['Contact','contact']];
 const glyphs = {
   sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>,
   moon: <path d="M20 15a9 9 0 0 1-11-12 9 9 0 1 0 11 12Z"/>,
@@ -75,7 +75,7 @@ function ScrollNetwork(){
 }
 
 function App(){
-  const [light,setLight]=useState(()=>{try{return localStorage.getItem('nani-theme')==='light'}catch{return false}});
+  const [light,setLight]=useState(()=>{try{return localStorage.getItem('nani-theme')!=='dark'}catch{return true}});
   const [brief,setBrief]=useState(false),[menu,setMenu]=useState(false),[palette,setPalette]=useState(false),[openNote,setOpenNote]=useState(null),[toast,setToast]=useState('');
   const timer=useRef(), scrollController=useRef(null), reduced=useReducedMotion();
   const navigate=id=>navigateToSection(id,scrollController.current);
@@ -103,16 +103,16 @@ function App(){
   <header className="topbar"><div className="wrap navrow"><a href="#home" className="wordmark"><span className="brandmark"><Icon name="layers"/></span>Nani Tulluri<span className="brand-dot">.</span></a>
     <nav aria-label="Primary" className={menu?'opened':''}>{sections.map(([label,id])=><a href={'#'+id} key={id} onClick={()=>setMenu(false)}>{label}</a>)}</nav>
     <div className="navtools"><button aria-label="Recruiter quick brief" className="brief-toggle" aria-pressed={brief} onClick={toggleBrief}><Icon name="layers"/><span>Quick brief</span></button><button onClick={()=>setPalette(true)} aria-label="Open command palette (Control or Command K)" title="Command palette"><Icon name="search"/></button><button aria-label={light?'Use dark theme':'Use light theme'} onClick={()=>setLight(!light)}><Icon name={light?'moon':'sun'}/></button><button className="hamb" aria-expanded={menu} aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}><Icon name="menu"/></button></div></div></header>
-  <ScrollNetwork/><main id="main">{brief&&<section className="quick wrap" id="brief"><div><p className="eyeline">Recruiter quick brief</p><h2>Nani at a glance</h2><p>Trainee Software Engineer · SecureSpunk Technologies · Hyderabad</p><strong>Saviynt EIC · SailPoint IdentityIQ · Java · SQL</strong><p>5 selected projects · {notes.length} study notes · B.Tech, Data Science (2026)</p></div><div className="quick-actions"><a className="primary" download href={profile.resume}>Download résumé <Icon name="arrow"/></a><a href={'mailto:'+profile.email}>Email Nani ↗</a><button onClick={toggleBrief}>Close brief</button></div></section>}
+  <ScrollNetwork/><main id="main">{brief&&<section className="quick wrap" id="brief"><div><p className="eyeline">Recruiter quick brief</p><h2>Nani at a glance</h2><p>Identity governance and application integration · Hyderabad</p><strong>Saviynt EIC · SailPoint IdentityIQ · Java · SQL</strong><p>5 selected projects · {notes.length} study notes · B.Tech, Data Science (2026)</p></div><div className="quick-actions"><a className="primary" download href={profile.resume}>Download résumé <Icon name="arrow"/></a><a href={'mailto:'+profile.email}>Email Nani ↗</a><button onClick={toggleBrief}>Close brief</button></div></section>}
   <section className="hero" id="home"><div className="hero-inner wrap">
     <motion.div className="hero-copy" initial={reduced?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:.48}}>
       <p className="eyeline hero-kicker"><span className="signal"/> Identity &amp; access management</p>
       <h1>Nani<br/><span>Tulluri<span className="name-dot">.</span></span></h1>
-      <p className="role">Trainee Software Engineer <span>/</span> IAM &amp; Saviynt Focus</p>
-      <p className="hero-lede">I explore how people get the right access to the right systems through identity governance, Java, and hands-on integration labs.</p>
-      <div className="hero-actions"><a className="primary" href="#projects">Explore My Work <Icon name="arrow"/></a><a className="secondary" href="#contact">Let’s Connect <Icon name="external"/></a></div><Socials/>
+      <p className="role">Saviynt EIC <span>/</span> SailPoint IdentityIQ</p>
+      <p className="hero-lede">I like tracing an access request all the way to the account it changes. My labs bring together Saviynt, SailPoint, Java, and SQL to follow that path.</p>
+      <div className="hero-actions"><a className="primary" href="#projects">Explore My Work <Icon name="arrow"/></a><a className="secondary" href={profile.resume} download="Nani-Tulluri-Resume.pdf">Download résumé <Icon name="arrow"/></a></div><Socials/>
     </motion.div><HeroArt light={light}/>
-  </div><div className="hero-meta wrap"><div><Icon name="pin"/><span>Based in<strong>Hyderabad, India</strong></span></div><div><Icon name="shield"/><span>Current role<strong>SecureSpunk Technologies · IAM</strong></span></div><div><Icon name="layers"/><span>Education<strong>B.Tech, Data Science · 2026</strong><small>Malla Reddy Engineering College</small></span></div></div></section>
+  </div><div className="hero-meta wrap"><div><Icon name="pin"/><span>Based in<strong>Hyderabad, India</strong></span></div><div><Icon name="shield"/><span>Core tools<strong>Java, SQL &amp; JDBC</strong></span></div><div><Icon name="layers"/><span>Education<strong>B.Tech, Data Science · 2026</strong><small>Malla Reddy Engineering College</small></span></div></div></section>
   <About/><Experience/><Skills/><Projects/><Notes openNote={openNote} setOpenNote={setOpenNote}/><Contact copy={copy} notify={notify}/></main>
   <footer className="site-foot wrap"><span>Nani Tulluri</span><a href="#home">Back to top ↑</a></footer>
   {palette&&<Palette navigate={navigate} close={()=>setPalette(false)} copy={copy} openReader={setOpenNote}/>}<div role="status" className={toast?'toast':'sr-only'}>{toast}</div>

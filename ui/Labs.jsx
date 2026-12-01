@@ -82,8 +82,8 @@ function tilt(event) {
 
 export function Experience() {
   return <section id="experience" className="section wrap lab-section" aria-labelledby="experience-heading">
-    <Heading number="02" name="Experience"><span id="experience-heading">Inside my practice.</span></Heading>
-    <p className="lab-lede">Trainee Software Engineer at <strong>SecureSpunk Technologies</strong> · IAM / Identity Security</p>
+    <Heading number="02" name="Practice labs"><span id="experience-heading">What I’m working on.</span></Heading>
+    <p className="lab-lede">I work through access rules in Saviynt, connect directories in my SailPoint lab, and use Java and SQL to check the results.</p>
     <ol className="lab-timeline">{experience.map(item => <li key={item.title}><article onPointerMove={tilt} onPointerLeave={e => {e.currentTarget.style.removeProperty('--tilt-x');e.currentTarget.style.removeProperty('--tilt-y');}}>
       <div><p className="lab-caption">{item.subtitle}</p><h3>{item.title}</h3></div>
       <div><p>{item.copy}</p><ul className="lab-tags">{item.tags.map(tag => <li key={tag}>{tag}</li>)}</ul></div>
