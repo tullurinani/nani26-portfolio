@@ -11,6 +11,13 @@
   <meta property="og:description" content="Identity security, software and the projects that connect them.">
   <meta property="og:image" content="https://nani26.shop/assets/img/nani-profile.png">
   <link rel="icon" href="assets/img/favicon.svg">
+  <script>
+    try {
+      if (localStorage.getItem('nani-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+  </script>
   <link rel="stylesheet" href="assets/build/main.css">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-GFWPRP09K7"></script>
   <script>

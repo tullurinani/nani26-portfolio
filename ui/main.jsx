@@ -19,6 +19,8 @@ const profile = {
 };
 const sections = [['About','about'],['Practice labs','experience'],['Skills','skills'],['Projects','projects'],['Learning notes','notes'],['Contact','contact']];
 const glyphs = {
+  sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>,
+  moon: <path d="M20 15a9 9 0 0 1-11-12 9 9 0 1 0 11 12Z"/>,
   arrow: <path d="M5 12h14m-6-6 6 6-6 6"/>, external: <path d="M6 18 18 6M6 6h12v12"/>,
   search: <><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></>,
   layers:<><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></>,
@@ -73,9 +75,16 @@ function ScrollNetwork(){
 }
 
 function App(){
+  const [light,setLight]=useState(() => document.documentElement.dataset.theme !== 'dark');
   const [brief,setBrief]=useState(false),[menu,setMenu]=useState(false),[palette,setPalette]=useState(false),[openNote,setOpenNote]=useState(null),[toast,setToast]=useState('');
   const timer=useRef(), scrollController=useRef(null), reduced=useReducedMotion();
   const navigate=id=>navigateToSection(id,scrollController.current);
+  useEffect(() => {
+    const theme = light ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = light ? '#FFF8E9' : '#171E29';
+    try { localStorage.setItem('nani-theme', theme); } catch {}
+  }, [light]);
   useEffect(()=>{
     const scroller = reduced ? null : new Lenis({autoRaf:true,allowNestedScroll:true});
     scrollController.current = scroller;
@@ -98,7 +107,7 @@ function App(){
   return <MotionConfig reducedMotion="user"><a href="#main" className="skip">Skip to content</a>
   <header className="topbar"><div className="wrap navrow"><a href="#home" className="wordmark">Nani Tulluri<span className="brand-dot">.</span></a>
     <nav aria-label="Primary" className={menu?'opened':''}>{sections.map(([label,id])=><a href={'#'+id} key={id} onClick={()=>setMenu(false)}>{label}</a>)}</nav>
-    <div className="navtools"><button aria-label="Recruiter quick brief" className="brief-toggle" aria-pressed={brief} onClick={toggleBrief}><Icon name="layers"/><span>Quick brief</span></button><button onClick={()=>setPalette(true)} aria-label="Open command palette (Control or Command K)" title="Command palette"><Icon name="search"/></button><button className="hamb" aria-expanded={menu} aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}><Icon name="menu"/></button></div></div></header>
+    <div className="navtools"><button aria-label="Recruiter quick brief" className="brief-toggle" aria-pressed={brief} onClick={toggleBrief}><Icon name="layers"/><span>Quick brief</span></button><button onClick={()=>setPalette(true)} aria-label="Open command palette (Control or Command K)" title="Command palette"><Icon name="search"/></button><button aria-label={light?'Use dark theme':'Use light theme'} title={light?'Use dark theme':'Use light theme'} onClick={()=>setLight(value => !value)}><Icon name={light?'moon':'sun'}/></button><button className="hamb" aria-expanded={menu} aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}><Icon name="menu"/></button></div></div></header>
   <ScrollNetwork/><main id="main">{brief&&<section className="quick wrap" id="brief"><div><p className="eyeline">Recruiter quick brief</p><h2>Nani at a glance</h2><p>Identity governance and application integration · Hyderabad</p><strong>Saviynt EIC · SailPoint IdentityIQ · Java · SQL</strong><p>5 selected projects · {notes.length} study notes · B.Tech, Data Science (2026)</p></div><div className="quick-actions"><a className="primary" download href={profile.resume}>Download résumé <Icon name="arrow"/></a><a href={'mailto:'+profile.email}>Email Nani ↗</a><button onClick={toggleBrief}>Close brief</button></div></section>}
   <section className="hero" id="home"><div className="hero-inner wrap">
     <motion.div className="hero-copy" initial={reduced?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:.48}}>
@@ -107,7 +116,7 @@ function App(){
       <p className="role">Saviynt EIC <span>/</span> SailPoint IdentityIQ</p>
       <p className="hero-lede">I like tracing an access request all the way to the account it changes. My labs bring together Saviynt, SailPoint, Java, and SQL to follow that path.</p>
       <div className="hero-actions"><a className="primary" href="#projects">Explore my work <Icon name="arrow"/></a><a className="secondary" href={profile.resume} download="Nani-Tulluri-Resume.pdf">Download résumé <Icon name="arrow"/></a></div><Socials/>
-    </motion.div><HeroArt light/>
+    </motion.div><HeroArt light={light}/>
   </div><div className="hero-meta wrap"><div><Icon name="pin"/><span>Based in<strong>Hyderabad, India</strong></span></div><div><Icon name="shield"/><span>Core tools<strong>Java, SQL &amp; JDBC</strong></span></div><div><Icon name="layers"/><span>Education<strong>B.Tech, Data Science · 2026</strong><small>Malla Reddy Engineering College</small></span></div></div></section>
   <About/><Experience/><Skills/><Projects/><Notes openNote={openNote} setOpenNote={setOpenNote}/><Contact copy={copy} notify={notify}/></main>
   <footer className="site-foot wrap"><span>Nani Tulluri</span><a href="#home">Back to top ↑</a></footer>
