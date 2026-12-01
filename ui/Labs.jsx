@@ -19,8 +19,8 @@ const groups = [
   ['Tools & Platforms', ['Git','GitHub','Apache Tomcat','VS Code','Jupyter Notebook']]
 ];
 
-function Heading({number, name, children}) {
-  return <div className="lab-heading"><p className="lab-eyebrow">{number} — {name}</p><h2>{children}</h2></div>;
+function Heading({children}) {
+  return <div className="lab-heading"><h2>{children}</h2></div>;
 }
 
 export function About() {
@@ -47,7 +47,7 @@ export function About() {
   }
 
   return <section className="section wrap lab-section" id="about" aria-labelledby="about-heading">
-    <Heading number="01" name="About"><span id="about-heading">The identity lifecycle.</span></Heading>
+    <Heading><span id="about-heading">The identity lifecycle.</span></Heading>
     <p className="lab-lede">I’m a data science graduate in Hyderabad drawn to a practical question: when someone joins, changes teams or leaves, how does each application know what access they need?</p>
     <div className="lab-console">
       <div className="lab-console-head"><h3>IAM access simulator</h3><span className="lab-state"><i/>Local simulation</span></div>
@@ -82,7 +82,7 @@ function tilt(event) {
 
 export function Experience() {
   return <section id="experience" className="section wrap lab-section" aria-labelledby="experience-heading">
-    <Heading number="02" name="Practice labs"><span id="experience-heading">What I’m working on.</span></Heading>
+    <Heading><span id="experience-heading">What I’m working on.</span></Heading>
     <p className="lab-lede">I work through access rules in Saviynt, connect directories in my SailPoint lab, and use Java and SQL to check the results.</p>
     <ol className="lab-timeline">{experience.map(item => <li key={item.title}><article onPointerMove={tilt} onPointerLeave={e => {e.currentTarget.style.removeProperty('--tilt-x');e.currentTarget.style.removeProperty('--tilt-y');}}>
       <div><p className="lab-caption">{item.subtitle}</p><h3>{item.title}</h3></div>
@@ -99,7 +99,7 @@ export function Skills() {
   const [, tags] = groups[category];
   function rotate(delta) {setAngle(previous => previous + delta);}
   return <section id="skills" className="section wrap lab-section" aria-labelledby="skills-heading">
-    <Heading number="03" name="Technical skills"><span id="skills-heading">My technical toolkit.</span></Heading>
+    <Heading><span id="skills-heading">My technical toolkit.</span></Heading>
     <div className="lab-skill-box">
       <div className="lab-console-head"><h3>Skill explorer</h3><div className="lab-segment" aria-label="Skill view">{['Orbit','List'].map((name,i) => <button key={name} type="button" aria-pressed={list===Boolean(i)} onClick={()=>setList(Boolean(i))}>{name}</button>)}</div></div>
       {list ? <div className="lab-skill-list">{groups.map(([name, items]) => <article key={name}><h4>{name}</h4><ul className="lab-tags">{items.map(item => <li key={item}>{item}</li>)}</ul></article>)}</div> :

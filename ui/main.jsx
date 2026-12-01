@@ -40,7 +40,7 @@ function Contact({copy,notify}){
     window.location.href='mailto:'+profile.email+'?subject='+encodeURIComponent('Portfolio enquiry from '+values.get('name'))+'&body='+encodeURIComponent(body);
     notify('Email draft requested. Send it from your email app.');
   }
-  return <section className="section wrap" id="contact"><p className="eyeline">06 / Contact</p><div className="contact-layout"><div><h2>Let’s connect.</h2><p className="bodytext">Have a question about my IAM labs or a role in identity security? I’d love to hear from you.</p><div className="dock">{[['Email',profile.email,'mailto:'+profile.email],['Phone',profile.phone,'tel:+917675851745']].map(([label,value,href])=><div key={label}><a href={href}>{value}</a><button aria-label={'Copy '+label} onClick={()=>copy(value)}><Icon name="copy"/></button></div>)}</div><Socials/></div>
+  return <section className="section wrap" id="contact"><p className="eyeline">Contact</p><div className="contact-layout"><div><h2>Let’s connect.</h2><p className="bodytext">Have a question about my IAM labs or a role in identity security? I’d love to hear from you.</p><div className="dock">{[['Email',profile.email,'mailto:'+profile.email],['Phone',profile.phone,'tel:+917675851745']].map(([label,value,href])=><div key={label}><a href={href}>{value}</a><button aria-label={'Copy '+label} onClick={()=>copy(value)}><Icon name="copy"/></button></div>)}</div><Socials/></div>
     <motion.form onSubmit={draft} initial={false} className="contact-form">
       <label>Your name<input name="name" autoComplete="name" maxLength={90} required/></label>
       <label>Email address<input name="email" type="email" autoComplete="email" maxLength={254} required/></label>
@@ -100,17 +100,17 @@ function App(){
   async function copy(value){try{await navigator.clipboard.writeText(value);notify('Copied '+value)}catch{notify('Copy unavailable. Select the contact text to copy it manually.')}}
   function toggleBrief(){setBrief(v=>!v);setMenu(false);if(!brief)requestAnimationFrame(()=>navigateToSection('brief',scrollController.current,false))}
   return <MotionConfig reducedMotion="user"><a href="#main" className="skip">Skip to content</a>
-  <header className="topbar"><div className="wrap navrow"><a href="#home" className="wordmark"><span className="brandmark"><Icon name="layers"/></span>Nani Tulluri<span className="brand-dot">.</span></a>
+  <header className="topbar"><div className="wrap navrow"><a href="#home" className="wordmark">Nani Tulluri<span className="brand-dot">.</span></a>
     <nav aria-label="Primary" className={menu?'opened':''}>{sections.map(([label,id])=><a href={'#'+id} key={id} onClick={()=>setMenu(false)}>{label}</a>)}</nav>
     <div className="navtools"><button aria-label="Recruiter quick brief" className="brief-toggle" aria-pressed={brief} onClick={toggleBrief}><Icon name="layers"/><span>Quick brief</span></button><button onClick={()=>setPalette(true)} aria-label="Open command palette (Control or Command K)" title="Command palette"><Icon name="search"/></button><button aria-label={light?'Use dark theme':'Use light theme'} onClick={()=>setLight(!light)}><Icon name={light?'moon':'sun'}/></button><button className="hamb" aria-expanded={menu} aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}><Icon name="menu"/></button></div></div></header>
   <ScrollNetwork/><main id="main">{brief&&<section className="quick wrap" id="brief"><div><p className="eyeline">Recruiter quick brief</p><h2>Nani at a glance</h2><p>Identity governance and application integration · Hyderabad</p><strong>Saviynt EIC · SailPoint IdentityIQ · Java · SQL</strong><p>5 selected projects · {notes.length} study notes · B.Tech, Data Science (2026)</p></div><div className="quick-actions"><a className="primary" download href={profile.resume}>Download résumé <Icon name="arrow"/></a><a href={'mailto:'+profile.email}>Email Nani ↗</a><button onClick={toggleBrief}>Close brief</button></div></section>}
   <section className="hero" id="home"><div className="hero-inner wrap">
     <motion.div className="hero-copy" initial={reduced?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:.48}}>
-      <p className="eyeline hero-kicker"><span className="signal"/> Identity &amp; access management</p>
+      <p className="eyeline hero-kicker">Identity &amp; access management</p>
       <h1>Nani<br/><span>Tulluri<span className="name-dot">.</span></span></h1>
       <p className="role">Saviynt EIC <span>/</span> SailPoint IdentityIQ</p>
       <p className="hero-lede">I like tracing an access request all the way to the account it changes. My labs bring together Saviynt, SailPoint, Java, and SQL to follow that path.</p>
-      <div className="hero-actions"><a className="primary" href="#projects">Explore My Work <Icon name="arrow"/></a><a className="secondary" href={profile.resume} download="Nani-Tulluri-Resume.pdf">Download résumé <Icon name="arrow"/></a></div><Socials/>
+      <div className="hero-actions"><a className="primary" href="#projects">Explore my work <Icon name="arrow"/></a><a className="secondary" href={profile.resume} download="Nani-Tulluri-Resume.pdf">Download résumé <Icon name="arrow"/></a></div><Socials/>
     </motion.div><HeroArt light={light}/>
   </div><div className="hero-meta wrap"><div><Icon name="pin"/><span>Based in<strong>Hyderabad, India</strong></span></div><div><Icon name="shield"/><span>Core tools<strong>Java, SQL &amp; JDBC</strong></span></div><div><Icon name="layers"/><span>Education<strong>B.Tech, Data Science · 2026</strong><small>Malla Reddy Engineering College</small></span></div></div></section>
   <About/><Experience/><Skills/><Projects/><Notes openNote={openNote} setOpenNote={setOpenNote}/><Contact copy={copy} notify={notify}/></main>

@@ -2,10 +2,10 @@ import React, { Component, useEffect, useMemo, useRef, useState } from "react";
 import "./hero-art.css";
 
 const nodes = [
-  { label: "Identity", pos: [-1.87, .51, .05], color: "#66f4cd", shape: "octahedron" },
-  { label: "Account", pos: [1.93, -.10, -.12], color: "#7bdffc", shape: "cube" },
-  { label: "Entitlement", pos: [-1.34, -1.26, .38], color: "#ffbc74", shape: "octahedron" },
-  { label: "Application", pos: [1.25, -1.29, -.28], color: "#69ebc5", shape: "cube" },
+  { label: "Identity", pos: [-1.87, .51, .05], color: "#bd6f55", shape: "octahedron" },
+  { label: "Account", pos: [1.93, -.10, -.12], color: "#829bbd", shape: "cube" },
+  { label: "Entitlement", pos: [-1.34, -1.26, .38], color: "#be9a56", shape: "octahedron" },
+  { label: "Application", pos: [1.25, -1.29, -.28], color: "#7b829c", shape: "cube" },
 ];
 const hubs = [[0,-.73,.18], [-.3,1.62,-.48]];
 const links = [[0,4],[1,4],[2,4],[3,4],[0,5],[1,5],[2,3]];
@@ -86,8 +86,8 @@ function loadRenderer() {
           });
           return <group ref={group}>
             {paths.map((path,i) => <group key={i}>
-              <Line points={path} lineWidth={1.15} color={light ? "#0F766E" : "#51c8b4"} opacity={light ? .55 : .52} transparent/>
-              <mesh ref={el => { particles.current[i] = el; }}><sphereGeometry args={[.028,8,6]}/><meshBasicMaterial color={light ? "#0D9488" : "#b3ffe6"}/></mesh>
+              <Line points={path} lineWidth={1.15} color={light ? "#687082" : "#b2afaa"} opacity={light ? .55 : .52} transparent/>
+              <mesh ref={el => { particles.current[i] = el; }}><sphereGeometry args={[.028,8,6]}/><meshBasicMaterial color={light ? "#913e32" : "#efac97"}/></mesh>
             </group>)}
             {nodes.map(({pos,label},i) => <group key={label} position={pos}>
               <mesh position={[0,0,0]} onPointerOver={() => { hovered.current=i; }} onPointerOut={() => { hovered.current=-1; }}>
@@ -181,10 +181,8 @@ export default function HeroArt({light = false}) {
       {(!active || !ready) && <Blueprint/>}
       {active && <div className="nt-canvas" aria-hidden="true"><Renderer input={input} visible={visible} light={light} onReady={() => setReady(true)} onFailure={() => setFailed(true)}/></div>}
       <div className="nt-id">
-        <div className="nt-frame"><img width="640" height="640" src="./assets/img/nani-portrait.webp" alt="" fetchPriority="high"/><div className="nt-corners"/></div>
+        <div className="nt-frame"><img width="640" height="640" src="./assets/img/nani-portrait.webp" alt="" fetchPriority="high"/></div>
       </div>
-      <div className="nt-flag nt-identity"><i/>Identity Security</div>
-      <div className="nt-flag nt-learning"><i/>Always Learning</div>
     </div>
   </div>;
 }

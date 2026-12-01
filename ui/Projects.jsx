@@ -152,7 +152,7 @@ export default function Projects() {
   const status = useResourceStatus(section);
   const [active, setActive] = useState(null);
   return <section ref={section} id="projects" className="section wrap" aria-labelledby="projects-heading">
-    <div className="prj-heading"><span className="prj-label">04 / Selected projects</span><h2 id="projects-heading">Project gallery<span>.</span></h2></div>
+    <div className="prj-heading"><h2 id="projects-heading">Selected projects</h2></div>
     <div className="prj-grid">{projects.map(project => <Card key={project.name} project={project} status={status[project.url]} open={() => setActive(project)} />)}</div>
     {active && <Architecture project={active} close={() => setActive(null)} />}
   </section>;

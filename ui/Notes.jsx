@@ -49,8 +49,8 @@ export default function Notes({ openNote, setOpenNote }) {
 
   return (
     <section id="notes" className="section wrap notes-section" aria-labelledby="notes-heading">
-      <div className="note-meta">05 / LEARNING NOTES</div>
-      <h2 id="notes-heading">Study library<span>.</span></h2>
+      
+      <h2 id="notes-heading">My study notes</h2>
       <p className="notes-lede">My field notes on identity governance, application integrations and troubleshooting.</p>
       <div className="notes-tools">
         <label className="notes-search">
