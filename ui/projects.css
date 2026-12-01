@@ -43,7 +43,7 @@
 .prj-actions a,.prj-dialog a { color:var(--accent); }
 .prj-actions a:hover,.prj-actions button:hover,.prj-dialog a:hover { text-decoration:underline; text-underline-offset:.22em; }
 .prj-dialog { position:fixed; inset:0; margin:auto; width:min(41rem,92vw); max-height:85vh; padding:0; border:1px solid var(--line); border-radius:1.15rem; color:var(--ink); background:var(--panel); box-shadow:0 30px 100px #0007; }
-.prj-dialog::backdrop { background:#040910c9; backdrop-filter:blur(6px); }
+.prj-dialog::backdrop { background:rgb(202 181 147 / .53); backdrop-filter:blur(6px); }
 .prj-dialog-inner { padding:clamp(1.25rem,3vw,2rem); }
 .prj-dialog-bar button { border:1px solid var(--line); border-radius:50%; width:2.25rem; height:2.25rem; font-size:1.3rem; }
 .prj-dialog h3 { font-size:clamp(1.5rem,3vw,2.4rem); line-height:1.15; letter-spacing:-.045em; margin:1.25rem 0 .75rem; }

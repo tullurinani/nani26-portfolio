@@ -3,9 +3,9 @@ import "./hero-art.css";
 
 const nodes = [
   { label: "Identity", pos: [-1.87, .51, .05], color: "#bd6f55", shape: "octahedron" },
-  { label: "Account", pos: [1.93, -.10, -.12], color: "#829bbd", shape: "cube" },
+  { label: "Account", pos: [1.93, -.10, -.12], color: "#799383", shape: "cube" },
   { label: "Entitlement", pos: [-1.34, -1.26, .38], color: "#be9a56", shape: "octahedron" },
-  { label: "Application", pos: [1.25, -1.29, -.28], color: "#7b829c", shape: "cube" },
+  { label: "Application", pos: [1.25, -1.29, -.28], color: "#af7947", shape: "cube" },
 ];
 const hubs = [[0,-.73,.18], [-.3,1.62,-.48]];
 const links = [[0,4],[1,4],[2,4],[3,4],[0,5],[1,5],[2,3]];
