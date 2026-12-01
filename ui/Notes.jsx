@@ -1,3 +1,4 @@
+import {closePanel} from './panelMotion';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { notes, searchNotes } from "./notes-data.js";
 import "./notes.css";
@@ -9,20 +10,21 @@ function Reader({ note, close }) {
   useEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
-    return () => dialog.close();
+    const dismiss=()=>closePanel(ref.current,close);
+  return () => dialog.close();
   }, []);
 
   return (
     <dialog className="note-reader" ref={ref} aria-labelledby="reader-title"
-      data-lenis-prevent="" onCancel={event => { event.preventDefault(); close(); }}
+      data-lenis-prevent="" onCancel={event => { event.preventDefault(); dismiss(); }}
       onClick={event => {
         if (event.target !== ref.current) return;
         const bounds = ref.current.getBoundingClientRect();
-        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dismiss();
       }}>
       <div className="reader-bar">
         <span>STUDY LIBRARY</span>
-        <button type="button" autoFocus onClick={close} aria-label="Close study note">Close <span aria-hidden="true">×</span></button>
+        <button type="button" autoFocus onClick={dismiss} aria-label="Close study note">Close <span aria-hidden="true">×</span></button>
       </div>
       <article>
         <div className="note-meta">{note.category} <span>·</span> {note.minutes} min read</div>

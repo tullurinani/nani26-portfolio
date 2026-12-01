@@ -1,7 +1,9 @@
+import {closePanel} from './panelMotion';
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {MotionConfig, motion, useScroll, useTransform, useReducedMotion} from 'framer-motion';
 import Lenis from 'lenis';
+import {navigateToSection} from './navigation';
 import 'lenis/dist/lenis.css';
 import './main.css';
 import HeroArt from './HeroArt';
@@ -48,16 +50,17 @@ function Contact({copy,notify}){
     </motion.form></div></section>
 }
 
-function Palette({close,openReader,copy}){
+function Palette({close,openReader,copy,navigate}){
   const ref=useRef(null);
   const [query,setQuery]=useState('');
   useEffect(()=>{ref.current.showModal();},[]);
-  const actions=[...sections.map(([label,id])=>({label:'Go to '+label,fn:()=>{location.hash=id;document.getElementById(id)?.scrollIntoView()}})),
+  const actions=[...sections.map(([label,id])=>({label:'Go to '+label,fn:()=>navigate(id)})),
     {label:'Copy email',fn:()=>copy(profile.email)},{label:'Copy phone',fn:()=>copy(profile.phone)},
     {label:'Download résumé PDF',fn:()=>{const a=document.createElement('a');a.href=profile.resume;a.download='Nani-Tulluri-Resume.pdf';a.click()}}];
   const results=[...actions.filter(a=>a.label.toLowerCase().includes(query.toLowerCase())),...(query?searchNotes(query):notes).map(n=>({label:n.title,fn:()=>openReader(n.id),note:true}))];
   function run(item){close();item.fn()}
-  return <dialog className="palette" ref={ref} aria-labelledby="palette-title" onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}><div data-lenis-prevent><header><h2 id="palette-title">Command palette</h2><button onClick={close}>Close</button></header><label className="cmd-input"><Icon name="search"/><input autoFocus placeholder="Search sections, notes or actions…" aria-label="Search commands" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&results[0])run(results[0]);if(e.key==='ArrowDown'){e.preventDefault();ref.current.querySelector('.results button')?.focus()}}}/></label><div className="results" onKeyDown={e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const row=e.target.closest('button');(e.key==='ArrowDown'?row?.nextElementSibling:row?.previousElementSibling)?.focus()}}>{results.map(item=><button key={item.label} onClick={()=>run(item)}><span>{item.label}</span><small>{item.note?'Note':'Action'}</small></button>)}{!results.length&&<p>No matches. Try “JDBC” or “email”.</p>}</div></div></dialog>
+  const dismiss=()=>closePanel(ref.current,close);
+  return <dialog className="palette" ref={ref} aria-labelledby="palette-title" onCancel={e=>{e.preventDefault();dismiss()}} onClick={e=>{if(e.target===ref.current)dismiss()}}><div data-lenis-prevent><header><h2 id="palette-title">Command palette</h2><button onClick={dismiss}>Close</button></header><label className="cmd-input"><Icon name="search"/><input autoFocus placeholder="Search sections, notes or actions…" aria-label="Search commands" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&results[0])run(results[0]);if(e.key==='ArrowDown'){e.preventDefault();ref.current.querySelector('.results button')?.focus()}}}/></label><div className="results" onKeyDown={e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const row=e.target.closest('button');(e.key==='ArrowDown'?row?.nextElementSibling:row?.previousElementSibling)?.focus()}}>{results.map(item=><button key={item.label} onClick={()=>run(item)}><span>{item.label}</span><small>{item.note?'Note':'Action'}</small></button>)}{!results.length&&<p>No matches. Try “JDBC” or “email”.</p>}</div></div></dialog>
 }
 
 function ScrollNetwork(){
@@ -74,18 +77,32 @@ function ScrollNetwork(){
 function App(){
   const [light,setLight]=useState(()=>{try{return localStorage.getItem('nani-theme')==='light'}catch{return false}});
   const [brief,setBrief]=useState(false),[menu,setMenu]=useState(false),[palette,setPalette]=useState(false),[openNote,setOpenNote]=useState(null),[toast,setToast]=useState('');
-  const timer=useRef(), reduced=useReducedMotion();
+  const timer=useRef(), scrollController=useRef(null), reduced=useReducedMotion();
+  const navigate=id=>navigateToSection(id,scrollController.current);
   useEffect(()=>{document.documentElement.dataset.theme=light?'light':'dark';try{localStorage.setItem('nani-theme',light?'light':'dark')}catch{}},[light]);
-  useEffect(()=>{if(reduced)return;const scroller=new Lenis({autoRaf:true,anchors:true,allowNestedScroll:true});return ()=>scroller.destroy()},[reduced]);
+  useEffect(()=>{
+    const scroller = reduced ? null : new Lenis({autoRaf:true,allowNestedScroll:true});
+    scrollController.current = scroller;
+    function intercept(event) {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest?.('a[href^="#"]');
+      const id = link?.hash.slice(1);
+      if (!id || !document.getElementById(id)) return;
+      event.preventDefault();
+      navigateToSection(id,scroller);
+    }
+    document.addEventListener('click',intercept);
+    return ()=>{document.removeEventListener('click',intercept);scroller?.destroy();scrollController.current=null;};
+  },[reduced]);
   useEffect(()=>{const handler=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(document.querySelector('dialog[open]:not(.palette)'))return;setPalette(v=>!v)}if(e.key==='Escape')setMenu(false)};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)},[]);
   useEffect(()=>{if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())},[]);
   function notify(message){setToast(message);clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(''),3400)}
   async function copy(value){try{await navigator.clipboard.writeText(value);notify('Copied '+value)}catch{notify('Copy unavailable. Select the contact text to copy it manually.')}}
-  function toggleBrief(){setBrief(v=>!v);setMenu(false);if(!brief)requestAnimationFrame(()=>document.getElementById('brief')?.scrollIntoView({block:'start'}))}
+  function toggleBrief(){setBrief(v=>!v);setMenu(false);if(!brief)requestAnimationFrame(()=>navigateToSection('brief',scrollController.current,false))}
   return <MotionConfig reducedMotion="user"><a href="#main" className="skip">Skip to content</a>
   <header className="topbar"><div className="wrap navrow"><a href="#home" className="wordmark"><span className="brandmark"><Icon name="layers"/></span>Nani Tulluri<span className="brand-dot">.</span></a>
     <nav aria-label="Primary" className={menu?'opened':''}>{sections.map(([label,id])=><a href={'#'+id} key={id} onClick={()=>setMenu(false)}>{label}</a>)}</nav>
-    <div className="navtools"><button className="brief-toggle" aria-pressed={brief} onClick={toggleBrief}><Icon name="layers"/><span>Quick brief</span></button><button onClick={()=>setPalette(true)} aria-label="Open command palette (Control or Command K)" title="Command palette"><Icon name="search"/></button><button aria-label={light?'Use dark theme':'Use light theme'} onClick={()=>setLight(!light)}><Icon name={light?'moon':'sun'}/></button><button className="hamb" aria-expanded={menu} aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}><Icon name="menu"/></button></div></div></header>
+    <div className="navtools"><button aria-label="Recruiter quick brief" className="brief-toggle" aria-pressed={brief} onClick={toggleBrief}><Icon name="layers"/><span>Quick brief</span></button><button onClick={()=>setPalette(true)} aria-label="Open command palette (Control or Command K)" title="Command palette"><Icon name="search"/></button><button aria-label={light?'Use dark theme':'Use light theme'} onClick={()=>setLight(!light)}><Icon name={light?'moon':'sun'}/></button><button className="hamb" aria-expanded={menu} aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}><Icon name="menu"/></button></div></div></header>
   <ScrollNetwork/><main id="main">{brief&&<section className="quick wrap" id="brief"><div><p className="eyeline">Recruiter quick brief</p><h2>Nani at a glance</h2><p>Trainee Software Engineer · SecureSpunk Technologies · Hyderabad</p><strong>Saviynt EIC · SailPoint IdentityIQ · Java · SQL</strong><p>5 selected projects · {notes.length} study notes · B.Tech, Data Science (2026)</p></div><div className="quick-actions"><a className="primary" download href={profile.resume}>Download résumé <Icon name="arrow"/></a><a href={'mailto:'+profile.email}>Email Nani ↗</a><button onClick={toggleBrief}>Close brief</button></div></section>}
   <section className="hero" id="home"><div className="hero-inner wrap">
     <motion.div className="hero-copy" initial={reduced?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:.48}}>
@@ -98,7 +115,7 @@ function App(){
   </div><div className="hero-meta wrap"><div><Icon name="pin"/><span>Based in<strong>Hyderabad, India</strong></span></div><div><Icon name="shield"/><span>Current role<strong>SecureSpunk Technologies · IAM</strong></span></div><div><Icon name="layers"/><span>Education<strong>B.Tech, Data Science · 2026</strong><small>Malla Reddy Engineering College</small></span></div></div></section>
   <About/><Experience/><Skills/><Projects/><Notes openNote={openNote} setOpenNote={setOpenNote}/><Contact copy={copy} notify={notify}/></main>
   <footer className="site-foot wrap"><span>Nani Tulluri</span><a href="#home">Back to top ↑</a></footer>
-  {palette&&<Palette close={()=>setPalette(false)} copy={copy} openReader={setOpenNote}/>}<div role="status" className={toast?'toast':'sr-only'}>{toast}</div>
+  {palette&&<Palette navigate={navigate} close={()=>setPalette(false)} copy={copy} openReader={setOpenNote}/>}<div role="status" className={toast?'toast':'sr-only'}>{toast}</div>
   </MotionConfig>
 }
 createRoot(document.getElementById('root')).render(<App/>);

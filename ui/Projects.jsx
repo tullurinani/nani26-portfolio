@@ -1,3 +1,4 @@
+import {closePanel} from './panelMotion';
 import React, { useEffect, useRef, useState } from 'react';
 import './projects.css';
 
@@ -109,15 +110,16 @@ function Architecture({ project, close }) {
     el.showModal();
     return () => { if (el.open) el.close(); };
   }, []);
-  return <dialog ref={dialog} className="prj-dialog" aria-labelledby="architecture-name" onCancel={close}
-    onClick={e => { if (e.target === dialog.current) close(); }}>
+  const dismiss=()=>closePanel(dialog.current,close);
+  return <dialog ref={dialog} className="prj-dialog" aria-labelledby="architecture-name" onCancel={e=>{e.preventDefault();dismiss()}}
+    onClick={e => { if (e.target === dialog.current) dismiss(); }}>
     <div className="prj-dialog-inner" data-lenis-prevent>
-      <div className="prj-dialog-bar"><span className="prj-label">Project architecture</span><button aria-label="Close architecture" autoFocus onClick={close}>×</button></div>
+      <div className="prj-dialog-bar"><span className="prj-label">Project architecture</span><button aria-label="Close architecture" autoFocus onClick={dismiss}>×</button></div>
       <h3 id="architecture-name">{project.name}</h3>
       <p>{project.intro}</p>
       <ol className="prj-flow" aria-label="Architecture stages">{project.nodes.map(([name], i) =>
         <li key={name}><button aria-pressed={selected === i} onClick={() => setSelected(i)}>{name}</button></li>)}</ol>
-      <div className="prj-stage" aria-live="polite"><strong>{project.nodes[selected][0]}</strong><p>{project.nodes[selected][1]}</p></div>
+      <div key={selected} className="prj-stage" aria-live="polite"><strong>{project.nodes[selected][0]}</strong><p>{project.nodes[selected][1]}</p></div>
       <a href={project.link || project.url}>{project.resource === 'Notes' ? 'Read lab notes' : project.resource === 'Demo page' ? 'Open browser demo' : 'Read project overview'} ↗</a>
       {project.source && <a href={project.source}>Source code ↗</a>}
     </div>
