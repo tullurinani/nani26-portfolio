@@ -1,0 +1,104 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {MotionConfig, motion, useScroll, useTransform, useReducedMotion} from 'framer-motion';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+import './main.css';
+import HeroArt from './HeroArt';
+import {About, Experience, Skills} from './Labs';
+import Projects from './Projects';
+import Notes from './Notes';
+import {notes, searchNotes} from './notes-data';
+
+const profile = {
+  email: 'tullurinani26@gmail.com', phone: '+91 76758 51745',
+  github: 'https://github.com/tullurinani', linkedin: 'https://www.linkedin.com/in/nanitulluri/',
+  whatsapp: 'https://wa.me/917675851745', resume: './assets/Nani-Tulluri-Resume.pdf'
+};
+const sections = [['About','about'],['Experience','experience'],['Skills','skills'],['Projects','projects'],['Learning notes','notes'],['Contact','contact']];
+const glyphs = {
+  sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>,
+  moon: <path d="M20 15a9 9 0 0 1-11-12 9 9 0 1 0 11 12Z"/>,
+  arrow: <path d="M5 12h14m-6-6 6 6-6 6"/>, external: <path d="M6 18 18 6M6 6h12v12"/>,
+  search: <><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></>,
+  layers:<><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></>,
+  menu:<path d="M3 6h18M3 12h18M3 18h18"/>,
+  pin:<><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></>,
+  shield:<><path d="m12 2 8 3v6c0 5-4 8-8 11-4-3-8-6-8-11V5z"/><path d="m8 12 3 3 5-6"/></>,
+  copy:<><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></>
+};
+function Icon({name}){return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{glyphs[name]}</svg>}
+function Socials(){return <div className="socials">{[['LinkedIn',profile.linkedin],['GitHub',profile.github],['Email','mailto:'+profile.email],['WhatsApp',profile.whatsapp]].map(([label,url])=><a key={label} href={url}>{label}<Icon name="external"/></a>)}</div>}
+
+function Contact({copy,notify}){
+  function draft(e){
+    e.preventDefault();
+    const values=new FormData(e.currentTarget);
+    const body=values.get('message')+'\n\n'+values.get('name')+'\n'+values.get('email');
+    window.location.href='mailto:'+profile.email+'?subject='+encodeURIComponent('Portfolio enquiry from '+values.get('name'))+'&body='+encodeURIComponent(body);
+    notify('Email draft requested. Send it from your email app.');
+  }
+  return <section className="section wrap" id="contact"><p className="eyeline">06 / Contact</p><div className="contact-layout"><div><h2>Let’s connect.</h2><p className="bodytext">Have a question about my IAM labs or a role in identity security? I’d love to hear from you.</p><div className="dock">{[['Email',profile.email,'mailto:'+profile.email],['Phone',profile.phone,'tel:+917675851745']].map(([label,value,href])=><div key={label}><a href={href}>{value}</a><button aria-label={'Copy '+label} onClick={()=>copy(value)}><Icon name="copy"/></button></div>)}</div><Socials/></div>
+    <motion.form onSubmit={draft} initial={false} className="contact-form">
+      <label>Your name<input name="name" autoComplete="name" maxLength={90} required/></label>
+      <label>Email address<input name="email" type="email" autoComplete="email" maxLength={254} required/></label>
+      <label>Message<textarea name="message" rows="3" maxLength={1600} required/></label>
+      <button className="primary" type="submit">Open email draft <Icon name="arrow"/></button>
+      <small>Opens your email app with your message ready to send.</small>
+    </motion.form></div></section>
+}
+
+function Palette({close,openReader,copy}){
+  const ref=useRef(null);
+  const [query,setQuery]=useState('');
+  useEffect(()=>{ref.current.showModal();},[]);
+  const actions=[...sections.map(([label,id])=>({label:'Go to '+label,fn:()=>{location.hash=id;document.getElementById(id)?.scrollIntoView()}})),
+    {label:'Copy email',fn:()=>copy(profile.email)},{label:'Copy phone',fn:()=>copy(profile.phone)},
+    {label:'Download résumé PDF',fn:()=>{const a=document.createElement('a');a.href=profile.resume;a.download='Nani-Tulluri-Resume.pdf';a.click()}}];
+  const results=[...actions.filter(a=>a.label.toLowerCase().includes(query.toLowerCase())),...(query?searchNotes(query):notes).map(n=>({label:n.title,fn:()=>openReader(n.id),note:true}))];
+  function run(item){close();item.fn()}
+  return <dialog className="palette" ref={ref} aria-labelledby="palette-title" onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}><div data-lenis-prevent><header><h2 id="palette-title">Command palette</h2><button onClick={close}>Close</button></header><label className="cmd-input"><Icon name="search"/><input autoFocus placeholder="Search sections, notes or actions…" aria-label="Search commands" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&results[0])run(results[0]);if(e.key==='ArrowDown'){e.preventDefault();ref.current.querySelector('.results button')?.focus()}}}/></label><div className="results" onKeyDown={e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const row=e.target.closest('button');(e.key==='ArrowDown'?row?.nextElementSibling:row?.previousElementSibling)?.focus()}}>{results.map(item=><button key={item.label} onClick={()=>run(item)}><span>{item.label}</span><small>{item.note?'Note':'Action'}</small></button>)}{!results.length&&<p>No matches. Try “JDBC” or “email”.</p>}</div></div></dialog>
+}
+
+function ScrollNetwork(){
+  const {scrollYProgress}=useScroll();
+  const y=useTransform(scrollYProgress,[0,1],['0%','-24%']);
+  const rotate=useTransform(scrollYProgress,[0,1],[-12,22]);
+  const reduced=useReducedMotion();
+  return <div className="ambient-net" aria-hidden="true"><motion.svg viewBox="0 0 160 470" style={reduced?{}:{y,rotate}}>
+    <path d="m18 18 99 74-64 81 83 58-102 81 65 93M18 18l35 155-19 139m83-220 19 139-37 174"/>
+    {[[18,18],[117,92],[53,173],[136,231],[34,312],[99,405]].map(([cx,cy])=><circle key={cy} cx={cx} cy={cy} r="3.5"/>)}
+  </motion.svg></div>
+}
+
+function App(){
+  const [light,setLight]=useState(()=>{try{return localStorage.getItem('nani-theme')==='light'}catch{return false}});
+  const [brief,setBrief]=useState(false),[menu,setMenu]=useState(false),[palette,setPalette]=useState(false),[openNote,setOpenNote]=useState(null),[toast,setToast]=useState('');
+  const timer=useRef(), reduced=useReducedMotion();
+  useEffect(()=>{document.documentElement.dataset.theme=light?'light':'dark';try{localStorage.setItem('nani-theme',light?'light':'dark')}catch{}},[light]);
+  useEffect(()=>{if(reduced)return;const scroller=new Lenis({autoRaf:true,anchors:true,allowNestedScroll:true});return ()=>scroller.destroy()},[reduced]);
+  useEffect(()=>{const handler=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(document.querySelector('dialog[open]:not(.palette)'))return;setPalette(v=>!v)}if(e.key==='Escape')setMenu(false)};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)},[]);
+  useEffect(()=>{if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())},[]);
+  function notify(message){setToast(message);clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(''),3400)}
+  async function copy(value){try{await navigator.clipboard.writeText(value);notify('Copied '+value)}catch{notify('Copy unavailable. Select the contact text to copy it manually.')}}
+  function toggleBrief(){setBrief(v=>!v);setMenu(false);if(!brief)requestAnimationFrame(()=>document.getElementById('brief')?.scrollIntoView({block:'start'}))}
+  return <MotionConfig reducedMotion="user"><a href="#main" className="skip">Skip to content</a>
+  <header className="topbar"><div className="wrap navrow"><a href="#home" className="wordmark"><span className="brandmark"><Icon name="layers"/></span>Nani Tulluri<span className="brand-dot">.</span></a>
+    <nav aria-label="Primary" className={menu?'opened':''}>{sections.map(([label,id])=><a href={'#'+id} key={id} onClick={()=>setMenu(false)}>{label}</a>)}</nav>
+    <div className="navtools"><button className="brief-toggle" aria-pressed={brief} onClick={toggleBrief}><Icon name="layers"/><span>Quick brief</span></button><button onClick={()=>setPalette(true)} aria-label="Open command palette (Control or Command K)" title="Command palette"><Icon name="search"/></button><button aria-label={light?'Use dark theme':'Use light theme'} onClick={()=>setLight(!light)}><Icon name={light?'moon':'sun'}/></button><button className="hamb" aria-expanded={menu} aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}><Icon name="menu"/></button></div></div></header>
+  <ScrollNetwork/><main id="main">{brief&&<section className="quick wrap" id="brief"><div><p className="eyeline">Recruiter quick brief</p><h2>Nani at a glance</h2><p>Trainee Software Engineer · SecureSpunk Technologies · Hyderabad</p><strong>Saviynt EIC · SailPoint IdentityIQ · Java · SQL</strong><p>5 selected projects · {notes.length} study notes · B.Tech, Data Science (2026)</p></div><div className="quick-actions"><a className="primary" download href={profile.resume}>Download résumé <Icon name="arrow"/></a><a href={'mailto:'+profile.email}>Email Nani ↗</a><button onClick={toggleBrief}>Close brief</button></div></section>}
+  <section className="hero" id="home"><div className="hero-inner wrap">
+    <motion.div className="hero-copy" initial={reduced?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:.48}}>
+      <p className="eyeline hero-kicker"><span className="signal"/> Identity &amp; access management</p>
+      <h1>Nani<br/><span>Tulluri<span className="name-dot">.</span></span></h1>
+      <p className="role">Trainee Software Engineer <span>/</span> IAM &amp; Saviynt Focus</p>
+      <p className="hero-lede">I explore how people get the right access to the right systems through identity governance, Java, and hands-on integration labs.</p>
+      <div className="hero-actions"><a className="primary" href="#projects">Explore My Work <Icon name="arrow"/></a><a className="secondary" href="#contact">Let’s Connect <Icon name="external"/></a></div><Socials/>
+    </motion.div><HeroArt light={light}/>
+  </div><div className="hero-meta wrap"><div><Icon name="pin"/><span>Based in<strong>Hyderabad, India</strong></span></div><div><Icon name="shield"/><span>Current role<strong>SecureSpunk Technologies · IAM</strong></span></div><div><Icon name="layers"/><span>Education<strong>B.Tech, Data Science · 2026</strong><small>Malla Reddy Engineering College</small></span></div></div></section>
+  <About/><Experience/><Skills/><Projects/><Notes openNote={openNote} setOpenNote={setOpenNote}/><Contact copy={copy} notify={notify}/></main>
+  <footer className="site-foot wrap"><span>Nani Tulluri</span><a href="#home">Back to top ↑</a></footer>
+  {palette&&<Palette close={()=>setPalette(false)} copy={copy} openReader={setOpenNote}/>}<div role="status" className={toast?'toast':'sr-only'}>{toast}</div>
+  </MotionConfig>
+}
+createRoot(document.getElementById('root')).render(<App/>);

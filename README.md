@@ -26,23 +26,9 @@ These are learning resources, not claims of vendor certification or production i
 
 ## Run locally
 
-1. Clone or download this repository.
-2. Open the folder in VS Code.
-3. Start the site with the VS Code **Live Server** extension, or another local HTTP server.
-4. Open the local URL provided by the server.
+Use Node.js 22.12 or newer. Run `npm ci` followed by `npm run dev` to serve the React source. Run `npm run build` and `npm test` before pushing. GitHub Pages serves the root HTML and the committed production bundles in `assets/build/`. Include updated bundles alongside source changes.
 
-Use a local web server because the site uses JavaScript modules. Do not open index.html directly with the file:// protocol.
-
-## Project structure
-
-- index.html — portfolio page, metadata and structured data.
-- assets/css/style.css — main layout and base styles.
-- assets/css/theme-refinement.css — warm editorial colour theme.
-- assets/css/portfolio-upgrade.css — responsive, interaction and accessibility refinements.
-- assets/js/app.js — mobile navigation, contact links, learning notes, dialogs and motion effects.
-- assets/img/ — profile image and favicon.
-- 404.html — custom not-found page.
-- CNAME — custom domain configuration.
+The application is in `ui/`. Its 3D scene loads on demand, and the note search ranks the 14 notes locally. The contact form opens the visitor’s email client. Project source and independent demos are in `projects/`.
 
 ## Updating content
 

@@ -1,0 +1,78 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { notes, searchNotes } from "./notes-data.js";
+import "./notes.css";
+
+const featuredTags = ["Saviynt", "JML", "JDBC", "SoD", "InterviewPrep"];
+
+function Reader({ note, close }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
+  return (
+    <dialog className="note-reader" ref={ref} aria-labelledby="reader-title"
+      data-lenis-prevent="" onCancel={event => { event.preventDefault(); close(); }}
+      onClick={event => {
+        if (event.target !== ref.current) return;
+        const bounds = ref.current.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close();
+      }}>
+      <div className="reader-bar">
+        <span>STUDY LIBRARY</span>
+        <button type="button" autoFocus onClick={close} aria-label="Close study note">Close <span aria-hidden="true">×</span></button>
+      </div>
+      <article>
+        <div className="note-meta">{note.category} <span>·</span> {note.minutes} min read</div>
+        <h2 id="reader-title">{note.title}</h2>
+        <p className="reader-intro">{note.excerpt}</p>
+        <div className="reader-tags">{note.tags.map(tag => <span key={tag}>#{tag}</span>)}</div>
+        {note.paragraphs.map(text => <p key={text}>{text}</p>)}
+        <figure><figcaption>{note.format}</figcaption><pre><code>{note.snippet}</code></pre></figure>
+      </article>
+    </dialog>
+  );
+}
+
+export default function Notes({ openNote, setOpenNote }) {
+  const [query, setQuery] = useState("");
+  const [tag, setTag] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const results = useMemo(() => searchNotes(query + (tag ? " #" + tag : "")), [query, tag]);
+  const filtering = Boolean(query.trim() || tag);
+  const visible = expanded || filtering ? results : results.slice(0, 4);
+  const current = openNote == null ? null : notes.find(note => note.id === openNote);
+
+  return (
+    <section id="notes" className="section wrap notes-section" aria-labelledby="notes-heading">
+      <div className="note-meta">05 / LEARNING NOTES</div>
+      <h2 id="notes-heading">Study library<span>.</span></h2>
+      <p className="notes-lede">My field notes on identity governance, application integrations and troubleshooting.</p>
+      <div className="notes-tools">
+        <label className="notes-search">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+          <input type="search" aria-describedby="notes-search-help" aria-label="Search learning notes by keyword, tag or question" placeholder="Ask a question or search by keyword…" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>
+        <small className="notes-help" id="notes-search-help">Search by tag or ask a question. A model on your device ranks the matching notes.</small>
+        <div className="notes-tags" aria-label="Filter by topic">
+          <button type="button" aria-pressed={tag === ""} onClick={() => setTag("")}>All topics</button>
+          {featuredTags.map(t => <button type="button" key={t} aria-pressed={tag === t} onClick={() => setTag(tag === t ? "" : t)}>#{t}</button>)}
+        </div>
+      </div>
+      <p className="notes-result" role="status">{filtering ? results.length + " matching " + (results.length === 1 ? "note" : "notes") : visible.length + " of " + notes.length + " notes"}</p>
+      <div className="notes-list">
+        {visible.map(note => (
+          <button key={note.id} className="notes-row" type="button" onClick={() => setOpenNote(note.id)}>
+            <div><span className="note-meta">{note.category}</span><strong>{note.title}</strong></div>
+            <span className="note-time">{note.minutes} min read</span><span className="note-arrow" aria-hidden="true">↗</span>
+          </button>
+        ))}
+      </div>
+      {!results.length && <div className="notes-empty">Try a different topic or <button type="button" onClick={() => { setQuery(""); setTag(""); }}>clear your filters</button>.</div>}
+      {!filtering && <button className="notes-more" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "Show fewer notes" : "Browse all " + notes.length + " notes"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>}
+      {current && <Reader note={current} close={() => setOpenNote(null)}/>}
+    </section>
+  );
+}
