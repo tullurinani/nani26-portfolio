@@ -1,4 +1,3 @@
-import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs";
 
 const video = document.querySelector("#video");
 const placeholder = document.querySelector("#placeholder");
@@ -49,6 +48,9 @@ function getScore(categories, name) {
 async function loadLandmarker() {
   if (landmarker) return landmarker;
   modelStatus.textContent = "Loading face landmark model…";
+  const { FaceLandmarker, FilesetResolver } = await import(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs"
+  );
   const vision = await FilesetResolver.forVisionTasks(
     "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm"
   );
