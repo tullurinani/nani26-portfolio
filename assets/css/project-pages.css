@@ -1,5 +1,5 @@
 /* Shared project detail pages */
-.project-page { background:#f3f0e8; color:#26332c; min-height:100vh; }
+.project-page { margin:0; font-family:Manrope,system-ui,sans-serif; background:#f3f0e8; color:#26332c; min-height:100vh; }
 .project-page * { box-sizing:border-box; }
 .project-page a { color:inherit; }
 .project-page .project-wrap { width:min(1080px,calc(100% - 40px)); margin:0 auto; }
