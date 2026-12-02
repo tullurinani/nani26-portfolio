@@ -67,3 +67,6 @@ footer a{color:#c6d2c8}
   button { transition:none; }
   button:hover:not(:disabled) { transform:none; }
 }
+
+.sound-setting { display:flex; align-items:center; gap:.5rem; margin-top:1rem; font-size:.875rem; }
+.sound-setting input { accent-color:var(--green); }

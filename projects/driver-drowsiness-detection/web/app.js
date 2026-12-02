@@ -77,6 +77,7 @@ async function loadLandmarker() {
 }
 
 function playAlert() {
+  if (!document.querySelector("#soundEnabled").checked) return;
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
