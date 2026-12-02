@@ -171,6 +171,7 @@ async function startCamera() {
     animationFrame = requestAnimationFrame(processFrame);
   } catch (error) {
     console.error(error);
+    stopCamera();
     const message = error?.name === "NotAllowedError"
       ? "Camera permission was blocked. Allow camera access in your browser and try again."
       : (error?.message || "Could not start the camera. Check your camera and browser permissions.");
