@@ -158,6 +158,10 @@ async function startCamera() {
       audio: false,
       video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 540 } }
     });
+    stream.getVideoTracks()[0].addEventListener("ended", () => {
+      stopCamera();
+      setStatus("Camera disconnected", "Reconnect your camera and start the demo again.");
+    }, { once: true });
     video.srcObject = stream;
     await video.play();
     placeholder.hidden = true;
