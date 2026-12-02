@@ -56,7 +56,9 @@
     <section class="project-section">
       <h2>Run locally</h2>
       <p class="project-section-intro">The Django application is deployed at <a href="https://resume.nani.shop">resume.nani.shop</a>; the custom domain will open after DNS verification. To run a local copy, use the commands below.</p>
-      <pre class="project-code">py -3.12 -m venv .venv
+      <pre class="project-code">git clone https://github.com/tullurinani/Resume-Analyzer.git
+cd Resume-Analyzer
+py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
