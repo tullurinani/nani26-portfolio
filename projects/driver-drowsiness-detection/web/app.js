@@ -162,6 +162,8 @@ async function startCamera() {
     await video.play();
     placeholder.hidden = true;
     video.style.display = "block";
+    alerts = 0;
+    alertCountLabel.textContent = "0";
     running = true;
     resetClosure();
     cameraLabel.textContent = "Camera on";
