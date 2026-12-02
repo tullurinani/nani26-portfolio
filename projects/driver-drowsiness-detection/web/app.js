@@ -150,10 +150,10 @@ async function startCamera() {
   startBtn.textContent = "Starting…";
   setStatus("Preparing camera", "Loading the face landmark model and requesting camera permission.");
   try {
-    await loadLandmarker();
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error("Camera access is unavailable. Open this page using HTTPS in a supported browser.");
     }
+    await loadLandmarker();
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 540 } }
