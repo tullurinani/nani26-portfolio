@@ -55,3 +55,12 @@
 .skip-project { position:absolute; left:1rem; top:-6rem; z-index:2; background:white; padding:.75rem; }
 .skip-project:focus { top:1rem; }
 .project-page a:focus-visible { outline:3px solid #815038; outline-offset:3px; }
+
+@media print {
+  .project-page { background:white; color:black; }
+  .project-nav, .project-actions, .project-art, .skip-project { display:none; }
+  .project-page .project-hero { display:block; padding:1rem 0; }
+  .project-page .project-section { padding:1rem 0; }
+  .project-page .project-gradient { color:inherit; }
+  .project-card, .project-code { break-inside:avoid; }
+}
