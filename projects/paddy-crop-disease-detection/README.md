@@ -11,7 +11,7 @@ A Streamlit + TensorFlow project for classifying labelled rice-leaf images. The 
 - Transfer-learning training pipeline with augmentation and early stopping.
 - Class-name metadata saved beside the trained model.
 - Top predictions with confidence values.
-- Six unit tests for preprocessing, class-name loading and prediction ranking.
+- Unit tests for preprocessing, class-name loading and prediction ranking.
 
 ## Dataset structure
 
@@ -71,7 +71,7 @@ Open the local address printed by Streamlit, usually http://localhost:8501.
 python -m unittest discover -s tests -v
 \`\`\`
 
-The six tests do not require TensorFlow. They validate preprocessing and prediction ranking. To assess model quality, keep a separate held-out test set and report accuracy, precision, recall, F1 score and a confusion matrix. Avoid evaluating only on training data.
+The unit tests do not require TensorFlow. They validate preprocessing and prediction ranking. To assess model quality, keep a separate held-out test set and report accuracy, precision, recall, F1 score and a confusion matrix. Avoid evaluating only on training data.
 
 ## Limitations
 
