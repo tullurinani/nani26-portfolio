@@ -28,7 +28,7 @@ let lastFrameAt = 0;
 let audioContext = null;
 
 function setStatus(title, copy, mode = "normal") {
-  statusTitle.textContent = title;
+  if (statusTitle.textContent !== title) statusTitle.textContent = title;
   statusCopy.textContent = copy;
   statusOrb.classList.toggle("alert", mode === "alert");
   cameraState.textContent = mode === "alert" ? "POSSIBLE PROLONGED EYE CLOSURE" : title.toUpperCase();
