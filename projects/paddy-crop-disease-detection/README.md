@@ -41,7 +41,7 @@ Use Python 3.12 or another TensorFlow-supported Python version:
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-ml.txt
 \`\`\`
 
 ## Train the model
