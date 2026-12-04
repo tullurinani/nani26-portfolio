@@ -15,7 +15,7 @@ iframe{display:block;border:0}
 <div id="sizes"></div>
 <button id="run" disabled>Run checks</button>
 <ol aria-live="polite"></ol>
-<div class="preview"><iframe title="Portfolio preview" width="390" height="844" src="../"></iframe></div>
+<div class="preview"><iframe title="Portfolio preview" width="390" height="844"></iframe></div>
 <script>
 const frame = document.querySelector('iframe');
 const run = document.querySelector('#run');
@@ -32,6 +32,8 @@ for (const [w,h] of sizes) {
   document.querySelector('#sizes').append(button);
 }
 frame.onload = () => { run.disabled = false; };
+// Request the current homepage instead of reusing an earlier document from cache.
+frame.src = '../?layout-check=' + Date.now();
 run.onclick = async () => {
   run.disabled = true;
   results.replaceChildren();
@@ -46,6 +48,8 @@ run.onclick = async () => {
       const root = doc.documentElement;
       if (root.scrollWidth > root.clientWidth) failures.push('overflow '+(root.scrollWidth-root.clientWidth)+'px');
       const header = doc.querySelector('.navrow');
+      const toggle = doc.querySelector('.hamb');
+      if (toggle && toggle.offsetHeight && toggle.offsetHeight < 44) failures.push('small menu target');
       if (!header || header.scrollWidth > header.clientWidth) failures.push('header');
       if (!doc.querySelector('.nt-frame img')?.naturalWidth) failures.push('portrait');
       for (const a of doc.querySelectorAll('a[href^="#"]')) {
