@@ -24,6 +24,10 @@ The [IAM & Software Engineering Learning Library](docs/learning/README.md) conta
 
 These are learning resources, not claims of vendor certification or production implementation. Product-specific behaviour should be checked against the relevant version's official documentation.
 
+## JSON API practice
+
+Use the live [JSON API Lab](https://json-api-lab-production.up.railway.app/) with the [Postman collection and exercises](projects/json-api-lab/README.md).
+
 ## Run locally
 
 Use Node.js 22.12 or newer. Run `npm ci` followed by `npm run dev` to serve the React source. Run `npm run build` and `npm test` before pushing. GitHub Pages serves the root HTML and the committed production bundles in `assets/build/`. Include updated bundles alongside source changes.
