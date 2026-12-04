@@ -6,8 +6,8 @@ export default defineConfig({
     name: 'portfolio-development-entry',
     apply: 'serve',
     transformIndexHtml(html) {
-      return html.replace('./assets/build/portfolio.js', '/ui/main.jsx')
-        .replace('<link rel="stylesheet" href="assets/build/main.css">', '');
+      return html.replace(/\.\/assets\/build\/portfolio\.js(?:\?v=[\w-]+)?/, '/ui/main.jsx')
+        .replace(/<link rel="stylesheet" href="assets\/build\/main\.css(?:\?v=[\w-]+)?">/, '');
     }
   }],
   publicDir: false,
