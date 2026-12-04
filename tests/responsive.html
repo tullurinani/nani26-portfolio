@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portfolio layout checks</title>
+<style>
+body{font:16px/1.5 system-ui;margin:1rem;color:#26352f}
+button{font:inherit;padding:.45rem .8rem;margin:.25rem;cursor:pointer}
+iframe{display:block;border:0}
+.preview{overflow:auto;border:1px solid #ccc}
+</style>
+<h1>Portfolio layout checks</h1>
+<p>Choose a viewport to inspect the homepage. Run the checks to measure horizontal overflow, header fit, portrait loading and section links.</p>
+<div id="sizes"></div>
+<button id="run" disabled>Run checks</button>
+<ol aria-live="polite"></ol>
+<div class="preview"><iframe title="Portfolio preview" width="390" height="844" src="../"></iframe></div>
+<script>
+const frame = document.querySelector('iframe');
+const run = document.querySelector('#run');
+const results = document.querySelector('ol');
+const sizes = [[320,568],[360,800],[390,844],[430,932],[600,960],[768,1024],[820,1180],[844,390],[1024,768],[1051,800],[1280,800],[1920,1080]];
+function resize(w,h) {
+  frame.width = w;
+  frame.height = h;
+}
+for (const [w,h] of sizes) {
+  const button = document.createElement('button');
+  button.textContent = w+' × '+h;
+  button.onclick = () => resize(w,h);
+  document.querySelector('#sizes').append(button);
+}
+frame.onload = () => { run.disabled = false; };
+run.onclick = async () => {
+  run.disabled = true;
+  results.replaceChildren();
+  const doc = frame.contentDocument;
+  const previous = [frame.width,frame.height];
+  try {
+    await doc.fonts.ready;
+    for (const [w,h] of sizes) {
+      resize(w,h);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const failures = [];
+      const root = doc.documentElement;
+      if (root.scrollWidth > root.clientWidth) failures.push('overflow '+(root.scrollWidth-root.clientWidth)+'px');
+      const header = doc.querySelector('.navrow');
+      if (!header || header.scrollWidth > header.clientWidth) failures.push('header');
+      if (!doc.querySelector('.nt-frame img')?.naturalWidth) failures.push('portrait');
+      for (const a of doc.querySelectorAll('a[href^="#"]')) {
+        if (!doc.getElementById(a.hash.slice(1))) failures.push(a.hash);
+      }
+      const item = document.createElement('li');
+      item.textContent = w+' × '+h+' — '+(failures.join(', ') || 'Pass');
+      results.append(item);
+    }
+  } finally {
+    resize(...previous);
+    run.disabled = false;
+  }
+};
+</script>
+</html>
