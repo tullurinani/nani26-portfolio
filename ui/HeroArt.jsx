@@ -128,6 +128,18 @@ function loadRenderer() {
   return rendererPromise;
 }
 
+function canRenderPortfolio3D() {
+  if (!window.WebGL2RenderingContext) return false;
+  try {
+    const context = document.createElement('canvas').getContext('webgl2');
+    if (!context) return false;
+    context.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export default function HeroArt({light = false}) {
   const root = useRef();
   const input = useRef({x:0, y:0, scroll:0});
@@ -138,7 +150,7 @@ export default function HeroArt({light = false}) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const media = matchMedia("(min-width: 860px) and (prefers-reduced-motion: no-preference)");
-    const update = () => setAllowed(media.matches && !!window.WebGL2RenderingContext && !(navigator.deviceMemory && navigator.deviceMemory < 4) && !navigator.connection?.saveData);
+    const update = () => setAllowed(media.matches && !(navigator.deviceMemory && navigator.deviceMemory < 4) && !navigator.connection?.saveData && canRenderPortfolio3D());
     update();
     media.addEventListener("change",update);
     const el = root.current;
