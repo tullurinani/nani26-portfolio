@@ -26,7 +26,7 @@ These are learning resources, not claims of vendor certification or production i
 
 ## JSON API practice
 
-Use the live [JSON API Lab](https://json-api-lab-production.up.railway.app/) with the [Postman collection and exercises](projects/json-api-lab/README.md).
+Use the live [JSON API Lab](https://api.nani26.shop/) with the [Postman collection and exercises](projects/json-api-lab/README.md).
 
 ## Run locally
 

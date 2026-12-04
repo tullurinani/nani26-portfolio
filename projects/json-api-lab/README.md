@@ -9,7 +9,7 @@ Practice sending JSON in Postman with a task API connected to SQLite. These are 
 3. Send **Read one task**, **Replace the task**, **Mark it complete**, and **Delete the task**. To exercise every request, run the collection in order.
 4. For a manual request, copy the collection's `labToken` to Postman's **Authorization → Bearer Token**. Keep the token private. A new token opens a separate, empty set of tasks.
 
-The collection uses `https://json-api-lab-production.up.railway.app` as its `baseUrl`.
+The collection uses `https://api.nani26.shop` as its `baseUrl`.
 
 ```json
 {
