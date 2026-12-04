@@ -36,6 +36,8 @@ The application is in `ui/`. Its 3D scene loads on demand, and the note search r
 
 ## Updating content
 
-Edit the relevant section in index.html. To update the learning notes, edit the learningNotes array in assets/js/app.js. Contact details are configured near the top of that file and are also shown in the homepage markup as fallback links.
+Edit the React components in `ui/`. The contact profile and navigation live in `ui/main.jsx`, projects in `ui/Projects.jsx`, and learning content in `ui/notes-data`. Keep the fallback links in `index.html` aligned with the app.
+
+After building, run `python -m http.server 8000` from the repository root and open [the responsive checks](http://localhost:8000/tests/responsive.html). Select Run checks, then use the viewport buttons to inspect menus, dialogs and long text. Check light and dark themes and keyboard navigation separately.
 
 This is a static portfolio hosted with GitHub Pages. It does not include a server-side admin system or a shared content database.
