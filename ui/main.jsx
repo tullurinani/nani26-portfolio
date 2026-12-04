@@ -53,7 +53,7 @@ function Contact({copy,notify}){
 function Palette({close,openReader,copy,navigate}){
   const ref=useRef(null);
   const [query,setQuery]=useState('');
-  useEffect(()=>{ref.current.showModal();},[]);
+  useEffect(()=>{ref.current.showModal();ref.current.querySelector("input")?.focus();},[]);
   const actions=[...sections.map(([label,id])=>({label:'Go to '+label,fn:()=>navigate(id)})),
     {label:'Copy email',fn:()=>copy(profile.email)},{label:'Copy phone',fn:()=>copy(profile.phone)},
     {label:'Download résumé PDF',fn:()=>{const a=document.createElement('a');a.href=profile.resume;a.download='Nani-Tulluri-Resume.pdf';a.click()}}];
