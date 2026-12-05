@@ -74,3 +74,15 @@
   .project-page .project-hero { padding-top:2rem; }
   .project-page .project-btn { width:100%; min-height:46px; }
 }
+
+@media screen {
+  [data-theme=dark] .project-page { color-scheme:dark; background:#171e29; color:#fff8e9; }
+  [data-theme=dark] .project-page :is(.project-stat,.project-card,.project-notice,.project-btn.secondary,.skip-project) {
+    background:#222d3c; border-color:#59677a; color:#fff8e9;
+  }
+  [data-theme=dark] .project-page :is(h1,.project-section h2,.project-card h3,.project-stat strong) { color:#fff8e9; }
+  [data-theme=dark] .project-page :is(.project-nav a,.project-lead,.project-stat span,.project-section-intro,.project-card p,.project-footer,.project-footer a,.project-chip) { color:#d2dce5; }
+  [data-theme=dark] .project-page :is(.project-gradient,.project-eyebrow) { color:#ffad96; background:none; }
+  [data-theme=dark] .project-page :is(.project-chip,.project-header,.project-footer) { border-color:#59677a; }
+  [data-theme=dark] .project-page a:focus-visible { outline-color:#ffad96; }
+}
