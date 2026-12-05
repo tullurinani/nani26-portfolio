@@ -27,6 +27,7 @@ let closedSince = null;
 let alertedThisEpisode = false;
 let alerts = 0;
 let lastFrameAt = 0;
+let lastVideoTime = -1;
 let audioContext = null;
 
 function setStatus(title, copy, mode = "normal") {
@@ -103,7 +104,14 @@ function playAlert() {
 
 function processFrame(now) {
   if (!running || !landmarker) return;
-  if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && now - lastFrameAt >= DETECTION_INTERVAL_MS) {
+  if (lastFrameAt && now - lastFrameAt > 500) {
+    resetClosure();
+    lastFrameAt = 0;
+    setStatus("Waiting for video", "The camera feed paused. Check your camera connection.");
+  }
+  if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+      video.currentTime !== lastVideoTime && now - lastFrameAt >= DETECTION_INTERVAL_MS) {
+    lastVideoTime = video.currentTime;
     lastFrameAt = now;
     try {
       const result = landmarker.detectForVideo(video, now);
@@ -189,6 +197,8 @@ async function startCamera() {
     video.style.display = "block";
     alerts = 0;
     alertCountLabel.textContent = "0";
+    lastVideoTime = -1;
+    lastFrameAt = 0;
     running = true;
     resetClosure();
     cameraLabel.textContent = "Camera on";
