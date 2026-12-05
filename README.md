@@ -38,6 +38,12 @@ The application is in `ui/`. Its 3D scene loads on demand, and the note search r
 
 Edit the React components in `ui/`. The contact profile and navigation live in `ui/main.jsx`, projects in `ui/Projects.jsx`, and learning content in `ui/notes-data`. Keep the fallback links in `index.html` aligned with the app.
 
-After building, run `python -m http.server 8000` from the repository root and open [the responsive checks](http://localhost:8000/tests/responsive.html). Select Run checks, then use the viewport buttons to inspect menus, dialogs and long text. Check light and dark themes and keyboard navigation separately.
+After building, run `python -m http.server 8000` from the repository root and open [the responsive checks](http://localhost:8000/tests/responsive.html). Select each page and run the checks. Use the viewport buttons to inspect menus, dialogs and long text. Check light and dark themes and keyboard navigation separately.
 
 This is a static portfolio hosted with GitHub Pages. It does not include a server-side admin system or a shared content database.
+
+## Verification before publishing
+
+- Run `npm test` with Python 3 and Node.js 22.12 or newer. The tests resolve local links, check sitemap pages and exercise note search and the demo with simulated camera streams. No hardware or model downloads are required.
+- For React or bundled CSS changes, build with `npm run build` and review the generated files in `assets/build/`. Update the corresponding asset version in `index.html` when its bytes change. Keep old imports working until the new assets are available.
+- The project overviews, demo and error page are served directly from the repository. Test those files with the static server. Check the site after publishing, including a direct visit to a project URL and a return to the homepage.

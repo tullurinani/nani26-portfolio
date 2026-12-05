@@ -53,3 +53,15 @@ This heuristic is sensitive to lighting, glasses, camera placement and head move
 The `web/` folder contains a separate static browser version that can be served from GitHub Pages. Open the project page and select **Try browser demo**. It requests camera permission, runs MediaPipe Face Landmarker in the browser and checks for prolonged eye closure. It does not send camera video to this site's server.
 
 Use a current browser over HTTPS, allow camera access and test only while stationary. The MediaPipe SDK and model are loaded from their published CDN/model endpoints. This remains an educational experiment, not a certified driver-monitoring system. The original Python/OpenCV/Tkinter desktop application remains available through `python app.py`.
+
+### Check the browser demo
+
+From the portfolio root, run `python -m http.server 8000` and open [the local demo](http://localhost:8000/projects/driver-drowsiness-detection/web/). Test only while stationary.
+
+1. Load the page and verify that the camera stays off until Start.
+2. Select Start, then Stop during setup. If a browser permission prompt remains, dismiss it. The preview should stay off.
+3. Deny permission and check the retry message. Allow access in site settings before retrying.
+4. After the preview starts, switch tabs. The camera should stop and require a fresh Start when you return.
+5. Leave the page and navigate back. Confirm you can start again.
+
+The Node tests simulate these failure modes and frozen frames. A physical device is still needed to evaluate actual capture, model loading and sound.
