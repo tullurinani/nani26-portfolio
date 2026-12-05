@@ -1,0 +1,71 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+
+const source = readFileSync(new URL('../projects/driver-drowsiness-detection/web/app.js', import.meta.url), 'utf8');
+function fixture() {
+  const elements = {};
+  const handlers = {};
+  const element = id => elements[id] ||= {
+    style:{}, classList:{toggle(){}}, pause(){}, async play(){}, currentTime:0, readyState:2,
+    addEventListener(type, fn) { handlers[id + type] = fn; }
+  };
+  const track = {stopped:false, stop(){this.stopped=true;}, addEventListener(){}};
+  const stream = {getTracks:()=>[track], getVideoTracks:()=>[track]};
+  const mediaDevices = {getUserMedia:async()=>stream};
+  const document = {querySelector:element, addEventListener(type, fn){handlers[type]=fn;}};
+  const model = {close(){this.closed=true;}, detectForVideo:()=>({
+    faceLandmarks:[{}], faceBlendshapes:[{categories:['eyeBlinkLeft','eyeBlinkRight'].map(categoryName=>({categoryName,score:1}))}]
+  })};
+  const context = vm.createContext({document, navigator:{mediaDevices}, window:document, model,
+    requestAnimationFrame:()=>1, cancelAnimationFrame(){}, HTMLMediaElement:{HAVE_CURRENT_DATA:2}, console:{error(){}}});
+  vm.runInContext(source+'\nloadLandmarker = async () => landmarker = model;', context);
+  return {element, handlers, document, mediaDevices, track, stream, model,
+    start:handlers['#startBtnclick'], stop:handlers['#stopBtnclick'], frame:context.processFrame};
+}
+test('Stop releases a stream that arrives after cancellation', async () => {
+  const f = fixture();
+  let resolve;
+  f.mediaDevices.getUserMedia = () => new Promise(done => {resolve=done;});
+  const pending = f.start();
+  await new Promise(setImmediate);
+  f.stop();
+  resolve(f.stream);
+  await pending;
+  assert.equal(f.track.stopped,true);
+  assert.equal(f.element('#video').srcObject,null);
+});
+test('denied access leaves a retry path and a useful message', async () => {
+  const f = fixture();
+  f.mediaDevices.getUserMedia = async () => {throw {name:'NotAllowedError'};};
+  await f.start();
+  assert.match(f.element('#statusCopy').textContent,/browser settings/);
+  assert.equal(f.element('#startBtn').disabled,false);
+});
+test('backgrounding stops capture and page exit releases the model', async () => {
+  const f = fixture();
+  await f.start();
+  f.document.hidden=true;
+  f.handlers.visibilitychange();
+  assert.ok(f.track.stopped);
+  f.handlers.pagehide();
+  assert.ok(f.model.closed);
+  assert.equal(f.element('#startBtn').disabled,false);
+});
+test('a frozen image cannot trigger an alert', async () => {
+  const f = fixture();
+  await f.start();
+  for (let now=100; now<2300; now+=100) f.frame(now);
+  assert.equal(f.element('#alertCount').textContent,'0');
+  assert.equal(f.element('#timer').textContent,'0.0s');
+});
+test('continuous advancing frames trigger only one alert per episode', async () => {
+  const f = fixture();
+  await f.start();
+  for (let now=100; now<3200; now+=100) {
+    f.element('#video').currentTime=now/1000;
+    f.frame(now);
+  }
+  assert.equal(f.element('#alertCount').textContent,'1');
+});
