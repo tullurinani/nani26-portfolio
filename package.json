@@ -2,7 +2,7 @@
   "name": "nani-identity-portfolio",
   "private": true,
   "type": "module",
-  "scripts": {"build": "vite build", "dev": "vite --host 0.0.0.0", "test": "python -m unittest discover -s tests"},
+  "scripts": {"build": "vite build", "dev": "vite --host 0.0.0.0", "test": "python -m unittest discover -s tests && node --test tests/*.test.mjs"},
   "dependencies": {
     "react": "^19.1.1", "react-dom": "^19.1.1", "three": "~0.180.0", "@react-three/fiber": "^9.4.0",
     "@react-three/drei": "^10.7.0", "framer-motion": "^12.23.0", "lenis": "^1.3.0"
