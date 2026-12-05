@@ -156,13 +156,17 @@ async function startCamera() {
   startBtn.disabled = true;
   startBtn.textContent = "Starting…";
   setStatus("Preparing camera", "Loading the face landmark model and requesting camera permission.");
+  let stage = "support";
   try {
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error("Camera access is unavailable. Open this page using HTTPS in a supported browser.");
     }
+    stage = "model";
     pendingModel ||= loadLandmarker().finally(() => { pendingModel = null; });
     await pendingModel;
     if (current !== session) return;
+    stage = "camera";
+    setStatus("Waiting for permission", "Allow camera access in your browser or press Stop to cancel.");
     const requested = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 540 } }
@@ -177,6 +181,7 @@ async function startCamera() {
       stopCamera();
       setStatus("Camera disconnected", "Reconnect your camera and start the demo again.");
     }, { once: true });
+    stage = "playback";
     video.srcObject = stream;
     await video.play();
     if (current !== session) return;
@@ -195,11 +200,17 @@ async function startCamera() {
     if (current !== session) return;
     console.error(error);
     stopCamera();
-    const message = error?.name === "NotAllowedError"
-      ? "Camera permission was blocked. Allow camera access in your browser and try again."
-      : (error?.message || "Could not start the camera. Check your camera and browser permissions.");
+    const messages = {
+      NotAllowedError: "Allow camera access for this site in your browser settings, then try again.",
+      NotFoundError: "Connect a camera and try again.",
+      NotReadableError: "Close other apps using the camera, then try again."
+    };
+    const message = stage === "model" ? "The face model could not load. Check your connection and try again."
+      : stage === "support" ? error.message
+      : stage === "playback" ? "The camera preview could not play. Retry in a supported browser."
+      : messages[error?.name] || "Check your camera connection and browser permissions, then try again.";
     setStatus("Could not start", message);
-    modelStatus.textContent = "Unable to initialise";
+    modelStatus.textContent = landmarker ? "Model ready" : "Model not loaded";
     startBtn.disabled = false;
     startBtn.textContent = "Try again";
     cameraLabel.textContent = "Camera off";
