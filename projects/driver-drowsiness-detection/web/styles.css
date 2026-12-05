@@ -85,3 +85,8 @@ footer a{color:#c6d2c8}
   .controls button { flex:1 1 9rem; }
   .details p,.warning p,.status-copy,.privacy,.model-note { font-size:.875rem; }
 }
+
+.skip-demo { position:absolute; left:-9999px; }
+.skip-demo:focus { position:static; display:inline-block; padding:.75rem; }
+:focus-visible { outline:3px solid var(--green); outline-offset:4px; }
+.controls { scroll-margin-block:2rem; }
