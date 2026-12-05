@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import urlsplit, unquote
 import re
 import unittest
 
@@ -12,7 +13,7 @@ class PortfolioSmokeTests(unittest.TestCase):
         for target in re.findall(r'(?:src|href)="([^"]+)"', home):
             if target.startswith(("https:", "mailto:")):
                 continue
-            path = ROOT / target
+            path = ROOT / unquote(urlsplit(target).path).lstrip("/")
             self.assertTrue((path / "index.html" if path.is_dir() else path).is_file(), target)
         self.assertIn('rel="canonical"', home)
         self.assertIn('name="description"', home)
