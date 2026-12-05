@@ -23,12 +23,17 @@
   </script>
   <link rel="preload" as="image" href="./assets/img/nani-portrait.webp" fetchpriority="high">
   <link rel="stylesheet" href="assets/build/main.css?v=22be4f4">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GFWPRP09K7"></script>
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-GFWPRP09K7');
+    if (window.self === window.top && location.hostname === 'nani26.shop') {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', 'G-GFWPRP09K7');
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-GFWPRP09K7';
+      document.head.append(tag);
+    }
   </script>
 
 </head>
