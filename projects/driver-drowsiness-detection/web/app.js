@@ -21,6 +21,8 @@ let landmarker = null;
 let stream = null;
 let animationFrame = null;
 let running = false;
+let session = 0;
+let pendingModel = null;
 let closedSince = null;
 let alertedThisEpisode = false;
 let alerts = 0;
@@ -147,6 +149,9 @@ function processFrame(now) {
 }
 
 async function startCamera() {
+  if (startBtn.disabled || document.hidden) return;
+  const current = ++session;
+  stopBtn.disabled = false;
   startBtn.disabled = true;
   startBtn.textContent = "Starting…";
   setStatus("Preparing camera", "Loading the face landmark model and requesting camera permission.");
@@ -154,17 +159,26 @@ async function startCamera() {
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error("Camera access is unavailable. Open this page using HTTPS in a supported browser.");
     }
-    await loadLandmarker();
-    stream = await navigator.mediaDevices.getUserMedia({
+    pendingModel ||= loadLandmarker().finally(() => { pendingModel = null; });
+    await pendingModel;
+    if (current !== session) return;
+    const requested = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 540 } }
     });
+    if (current !== session) {
+      requested.getTracks().forEach(track => track.stop());
+      return;
+    }
+    stream = requested;
     stream.getVideoTracks()[0].addEventListener("ended", () => {
+      if (current !== session) return;
       stopCamera();
       setStatus("Camera disconnected", "Reconnect your camera and start the demo again.");
     }, { once: true });
     video.srcObject = stream;
     await video.play();
+    if (current !== session) return;
     placeholder.hidden = true;
     video.style.display = "block";
     alerts = 0;
@@ -177,6 +191,7 @@ async function startCamera() {
     setStatus("Camera ready", "Position your face in the frame. Detection starts automatically.");
     animationFrame = requestAnimationFrame(processFrame);
   } catch (error) {
+    if (current !== session) return;
     console.error(error);
     stopCamera();
     const message = error?.name === "NotAllowedError"
@@ -191,6 +206,7 @@ async function startCamera() {
 }
 
 function stopCamera() {
+  session++;
   running = false;
   if (animationFrame !== null) cancelAnimationFrame(animationFrame);
   animationFrame = null;
