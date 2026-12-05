@@ -141,6 +141,7 @@ function processFrame(now) {
       console.error(error);
       stopCamera();
       setStatus("Detection stopped", "The video frame could not be processed. Try starting the demo again.");
+      releaseModel();
       modelStatus.textContent = "Detection error";
       return;
     }
@@ -229,9 +230,23 @@ function stopCamera() {
 
 startBtn.addEventListener("click", startCamera);
 stopBtn.addEventListener("click", stopCamera);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && startBtn.disabled) stopCamera();
+});
+
+function releaseModel() {
+  const model = landmarker;
+  landmarker = null;
+  modelStatus.textContent = "Model not loaded";
+  model?.close();
+}
+
 window.addEventListener("pagehide", () => {
-  running = false;
-  if (stream) stream.getTracks().forEach((track) => track.stop());
-  if (animationFrame !== null) cancelAnimationFrame(animationFrame);
-  landmarker?.close();
+  stopCamera();
+  releaseModel();
+  pendingModel?.then(() => {
+    if (document.hidden && !startBtn.disabled) releaseModel();
+  }, () => {});
+  audioContext?.close().catch(() => {});
+  audioContext = null;
 });
