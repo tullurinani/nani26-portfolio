@@ -64,3 +64,13 @@
   .project-page .project-gradient { color:inherit; }
   .project-card, .project-code { break-inside:avoid; }
 }
+
+.project-page :is(.project-card,.project-stat,.project-hero > div) { min-width:0; overflow-wrap:anywhere; }
+.project-page .project-code { overflow-wrap:anywhere; tab-size:2; }
+.project-page .project-nav a, .project-page .project-footer a { display:inline-flex; align-items:center; min-height:44px; }
+@media (max-width: 480px) {
+  .project-page .project-header { flex-direction:column; gap:.25rem; padding:1rem 0 .25rem; }
+  .project-page .project-nav { gap:1.5rem; }
+  .project-page .project-hero { padding-top:2rem; }
+  .project-page .project-btn { width:100%; min-height:46px; }
+}
