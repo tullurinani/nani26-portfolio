@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#111b17">
   <meta name="description" content="Browser-based driver drowsiness demo. Camera processing runs locally in your browser.">
   <link rel="canonical" href="https://nani26.shop/projects/driver-drowsiness-detection/web/">
+  <link rel="icon" href="/assets/img/favicon.svg">
   <title>Driver Alert · Browser Demo</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -23,6 +24,7 @@
       <p class="lede">A browser-based demonstration that checks facial landmarks and prolonged eye closure using your camera. Try it while seated and stationary.</p>
     </section>
 
+    <noscript><p>This demo requires JavaScript. <a href="../">Read the project overview</a> for setup instructions.</p></noscript>
     <section class="workspace" aria-label="Drowsiness detection demo">
       <div class="camera-panel">
         <div class="panel-heading">
@@ -39,7 +41,7 @@
           <div class="camera-state" id="cameraState">WAITING FOR CAMERA</div>
         </div>
         <div class="controls" id="controls" tabindex="-1">
-          <button id="startBtn" aria-describedby="privacy" class="primary">Start camera demo</button>
+          <button id="startBtn" disabled aria-describedby="privacy" class="primary">Start camera demo</button>
           <button id="stopBtn" class="secondary" disabled>Stop</button>
         </div>
         <label class="sound-setting"><input type="checkbox" id="soundEnabled" checked> Sound an alert for prolonged eye closure</label>

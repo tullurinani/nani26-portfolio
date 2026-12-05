@@ -250,6 +250,7 @@ function stopCamera() {
 }
 
 startBtn.addEventListener("click", startCamera);
+startBtn.disabled = false;
 stopBtn.addEventListener("click", stopCamera);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && startBtn.disabled) stopCamera();
