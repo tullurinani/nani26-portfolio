@@ -70,3 +70,18 @@ footer a{color:#c6d2c8}
 
 .sound-setting { display:flex; align-items:center; gap:.5rem; margin-top:1rem; font-size:.875rem; }
 .sound-setting input { accent-color:var(--green); }
+
+.topbar,.panel-heading,.controls { flex-wrap:wrap; gap:.75rem; }
+.camera-panel,.status-panel,.details article { min-width:0; overflow-wrap:anywhere; }
+.camera-state { max-width:calc(100% - 24px); }
+.camera-placeholder:not([hidden]) + .camera-state { display:none; }
+.controls button,.sound-setting,.back { min-height:44px; }
+.back { display:inline-flex; align-items:center; }
+.sound-setting input { flex:none; width:1.2rem; height:1.2rem; }
+@media(max-width:480px) {
+  .camera-frame { aspect-ratio:auto; min-height:0; }
+  .camera-placeholder { position:static; min-height:12rem; padding:1rem; }
+  video { height:auto; aspect-ratio:4/3; }
+  .controls button { flex:1 1 9rem; }
+  .details p,.warning p,.status-copy,.privacy,.model-note { font-size:.875rem; }
+}
