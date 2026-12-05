@@ -6,12 +6,19 @@
 <title>Portfolio layout checks</title>
 <style>
 body{font:16px/1.5 system-ui;margin:1rem;color:#26352f}
-button{font:inherit;padding:.45rem .8rem;margin:.25rem;cursor:pointer}
+select,button{font:inherit;padding:.45rem .8rem;margin:.25rem;cursor:pointer}
 iframe{display:block;border:0}
 .preview{overflow:auto;border:1px solid #ccc}
 </style>
 <h1>Portfolio layout checks</h1>
-<p>Choose a viewport to inspect the homepage. Run the checks to measure horizontal overflow, header fit, portrait loading and section links.</p>
+<p>Choose a viewport to inspect a page. Run the checks to measure horizontal overflow, header fit and section links. The demo stays idle during checks.</p>
+<label>Page <select id="page">
+  <option value="../">Homepage</option>
+  <option value="../projects/resume-analyzer/">Resume Analyzer</option>
+  <option value="../projects/paddy-crop-disease-detection/">Paddy Crop Disease Detection</option>
+  <option value="../projects/driver-drowsiness-detection/">Driver Drowsiness Detection</option>
+  <option value="../projects/driver-drowsiness-detection/web/">Camera demo</option>
+</select></label>
 <div id="sizes"></div>
 <button id="run" disabled>Run checks</button>
 <ol aria-live="polite"></ol>
@@ -19,6 +26,7 @@ iframe{display:block;border:0}
 <script>
 const frame = document.querySelector('iframe');
 const run = document.querySelector('#run');
+const page = document.querySelector('#page');
 const results = document.querySelector('ol');
 const sizes = [[320,568],[360,800],[390,844],[430,932],[600,960],[768,1024],[820,1180],[844,390],[1024,768],[1051,800],[1280,800],[1920,1080]];
 function resize(w,h) {
@@ -33,13 +41,23 @@ for (const [w,h] of sizes) {
 }
 frame.onload = () => { run.disabled = false; };
 // Request the current homepage instead of reusing an earlier document from cache.
-frame.src = '../?layout-check=' + Date.now();
+function preview() {
+  run.disabled = true;
+  results.replaceChildren();
+  frame.src = page.value + '?layout-check=' + Date.now();
+}
+page.onchange = preview;
+preview();
 run.onclick = async () => {
   run.disabled = true;
   results.replaceChildren();
+  page.disabled = true;
+  const buttons = document.querySelectorAll('#sizes button');
+  buttons.forEach(button => button.disabled = true);
   const doc = frame.contentDocument;
   const previous = [frame.width,frame.height];
   try {
+    if (!doc?.body) throw new Error('Preview unavailable. Serve these files over HTTP.');
     await doc.fonts.ready;
     for (const [w,h] of sizes) {
       resize(w,h);
@@ -47,11 +65,12 @@ run.onclick = async () => {
       const failures = [];
       const root = doc.documentElement;
       if (root.scrollWidth > root.clientWidth) failures.push('overflow '+(root.scrollWidth-root.clientWidth)+'px');
-      const header = doc.querySelector('.navrow');
+      const isHome = page.value === '../';
+      const header = doc.querySelector(isHome ? '.navrow' : '.project-header, .topbar');
       const toggle = doc.querySelector('.hamb');
       if (toggle && toggle.offsetHeight && toggle.offsetHeight < 44) failures.push('small menu target');
       if (!header || header.scrollWidth > header.clientWidth) failures.push('header');
-      if (!doc.querySelector('.nt-frame img')?.naturalWidth) failures.push('portrait');
+      if (isHome && !doc.querySelector('.nt-frame img')?.naturalWidth) failures.push('portrait');
       for (const a of doc.querySelectorAll('a[href^="#"]')) {
         if (!doc.getElementById(a.hash.slice(1))) failures.push(a.hash);
       }
@@ -59,8 +78,14 @@ run.onclick = async () => {
       item.textContent = w+' × '+h+' — '+(failures.join(', ') || 'Pass');
       results.append(item);
     }
+  } catch (error) {
+    const item = document.createElement('li');
+    item.textContent = 'Checks stopped. ' + error.message;
+    results.append(item);
   } finally {
     resize(...previous);
+    buttons.forEach(button => button.disabled = false);
+    page.disabled = false;
     run.disabled = false;
   }
 };
