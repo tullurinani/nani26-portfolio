@@ -45,3 +45,8 @@
 .sample-tools { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; padding:0 1rem 1rem; font-size:.875rem; }
 .sample-tools button { min-height:44px; padding:.5rem .85rem; border:1px solid var(--control); border-radius:.5rem; }
 .sample-tools span { color:var(--muted); }
+
+.notes-clear { color:var(--accent); min-height:44px; text-decoration:underline; text-underline-offset:.22em; }
+.notes-tags button { min-height:44px; }
+.note-reader article { overflow-wrap:anywhere; }
+.reader-bar { flex-wrap:wrap; gap:.5rem; }

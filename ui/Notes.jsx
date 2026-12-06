@@ -57,6 +57,12 @@ function Reader({ note, close }) {
 }
 
 export default function Notes({ openNote, setOpenNote }) {
+  const search = useRef(null);
+  function resetFilters() {
+    setQuery('');
+    setTag('');
+    search.current.focus();
+  }
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState("");
   const [expanded, setExpanded] = useState(false);
@@ -73,16 +79,17 @@ export default function Notes({ openNote, setOpenNote }) {
       <div className="notes-tools">
         <label className="notes-search">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-          <input type="search" aria-describedby="notes-search-help" aria-label="Search learning notes by keyword, tag or question" placeholder="Ask a question or search by keyword…" value={query} onChange={event => setQuery(event.target.value)} />
+          <input ref={search} type="search" aria-describedby="notes-search-help" aria-label="Search learning notes by keyword, tag or question" placeholder="Ask a question or search by keyword…" value={query} onChange={event => setQuery(event.target.value)} />
         </label>
-        <small className="notes-help" id="notes-search-help">Search by tag or ask a question. A model on your device ranks the matching notes.</small>
-        <div className="notes-tags" aria-label="Filter by topic">
+        <small className="notes-help" id="notes-search-help">Try “JDBC” or combine a topic with a keyword, like “#Saviynt imports”. Search runs on this device.</small>
+        <div className="notes-tags" role="group" aria-label="Filter by topic">
           <button type="button" aria-pressed={tag === ""} onClick={() => setTag("")}>All topics</button>
           {featuredTags.map(t => <button type="button" key={t} aria-pressed={tag === t} onClick={() => setTag(tag === t ? "" : t)}>#{t}</button>)}
         </div>
       </div>
       <p className="notes-result" role="status">{filtering ? results.length + " matching " + (results.length === 1 ? "note" : "notes") : visible.length + " of " + notes.length + " notes"}</p>
-      <div className="notes-list">
+      {filtering && <button type="button" className="notes-clear" onClick={resetFilters}>Clear search and filters</button>}
+      <div className="notes-list" id="note-results">
         {visible.map(note => (
           <button key={note.id} className="notes-row" type="button" onClick={() => setOpenNote(note.id)}>
             <div><span className="note-meta">{note.category}</span><strong>{note.title}</strong></div>
@@ -90,8 +97,8 @@ export default function Notes({ openNote, setOpenNote }) {
           </button>
         ))}
       </div>
-      {!results.length && <div className="notes-empty">Try a different topic or <button type="button" onClick={() => { setQuery(""); setTag(""); }}>clear your filters</button>.</div>}
-      {!filtering && <button className="notes-more" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "Show fewer notes" : "Browse all " + notes.length + " notes"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>}
+      {!results.length && <div className="notes-empty">Try another keyword or remove a topic.</div>}
+      {!filtering && <button className="notes-more" type="button" aria-expanded={expanded} aria-controls="note-results" onClick={() => setExpanded(!expanded)}>{expanded ? "Show fewer notes" : "Browse all " + notes.length + " notes"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>}
       {current && <Reader note={current} close={() => setOpenNote(null)}/>}
     </section>
   );
