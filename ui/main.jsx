@@ -130,11 +130,23 @@ function App(){
   useEffect(()=>{if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())},[]);
   function notify(message){setToast(message);clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(''),3400)}
   async function copy(value){try{await navigator.clipboard.writeText(value);notify('Copied '+value)}catch{notify('Copy unavailable. Select the contact text to copy it manually.')}}
-  function toggleBrief(){setBrief(v=>!v);setMenu(false);if(!brief)requestAnimationFrame(()=>navigateToSection('brief',scrollController.current,false))}
+  const briefButton = useRef(null);
+  const returnPosition = useRef(0);
+  function toggleBrief(){
+    setMenu(false);
+    if (!brief) returnPosition.current = window.scrollY;
+    setBrief(!brief);
+    requestAnimationFrame(() => {
+      if (!brief) return navigateToSection('brief',scrollController.current,false);
+      if (scrollController.current) scrollController.current.scrollTo(returnPosition.current,{immediate:true});
+      else window.scrollTo({top:returnPosition.current,behavior:'instant'});
+      briefButton.current?.focus({preventScroll:true});
+    });
+  }
   return <MotionConfig reducedMotion="user"><a href="#main" className="skip">Skip to content</a>
   <header className="topbar"><div className="wrap navrow"><a href="#home" className="wordmark">Nani Tulluri<span className="brand-dot">.</span></a>
     <nav id="primary-nav" ref={primaryNav} aria-label="Primary" className={menu?'opened':''}>{sections.map(([label,id])=><a href={'#'+id} key={id} onClick={()=>setMenu(false)}>{label}</a>)}</nav>
-    <div className="navtools"><button aria-label="Recruiter quick brief" className="brief-toggle" aria-pressed={brief} onClick={toggleBrief}><Icon name="layers"/><span>Quick brief</span></button><button onClick={()=>setPalette(true)} aria-label="Open command palette (Control or Command K)" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Command palette"><Icon name="search"/></button><button aria-label={light?'Use dark theme':'Use light theme'} title={light?'Use dark theme':'Use light theme'} onClick={()=>setLight(value => !value)}><Icon name={light?'moon':'sun'}/></button><button className="hamb" ref={menuButton} aria-controls="primary-nav" aria-expanded={menu} aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}><Icon name="menu"/></button></div></div></header>
+    <div className="navtools"><button ref={briefButton} aria-label="Recruiter quick brief" className="brief-toggle" aria-expanded={brief} aria-controls={brief?'brief':undefined} onClick={toggleBrief}><Icon name="layers"/><span>Quick brief</span></button><button onClick={()=>setPalette(true)} aria-label="Open command palette (Control or Command K)" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Command palette"><Icon name="search"/></button><button aria-label={light?'Use dark theme':'Use light theme'} title={light?'Use dark theme':'Use light theme'} onClick={()=>setLight(value => !value)}><Icon name={light?'moon':'sun'}/></button><button className="hamb" ref={menuButton} aria-controls="primary-nav" aria-expanded={menu} aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}><Icon name="menu"/></button></div></div></header>
   <ScrollNetwork/><main id="main">{brief&&<section className="quick wrap" id="brief"><div><p className="eyeline">Recruiter quick brief</p><h2>Nani at a glance</h2><p>Identity governance and application integration · Hyderabad</p><strong>Saviynt EIC · SailPoint IdentityIQ · Java · SQL</strong><p>5 selected projects · {notes.length} study notes · B.Tech, Data Science (2026)</p></div><div className="quick-actions"><a className="primary" download href={profile.resume}>Download résumé <Icon name="arrow"/></a><a href={'mailto:'+profile.email}>Email Nani ↗</a><button onClick={toggleBrief}>Close brief</button></div></section>}
   <section className="hero" id="home"><div className="hero-inner wrap">
     <motion.div className="hero-copy" initial={reduced?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:.48}}>
