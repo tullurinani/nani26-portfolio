@@ -10,9 +10,9 @@ function Reader({ note, close }) {
   useEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
-    const dismiss=()=>closePanel(ref.current,close);
-  return () => dialog.close();
+    return () => dialog.close();
   }, []);
+  const dismiss = () => closePanel(ref.current, close);
 
   return (
     <dialog className="note-reader" ref={ref} aria-labelledby="reader-title"
