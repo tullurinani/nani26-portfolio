@@ -1,3 +1,4 @@
+import {useModal} from './useModal';
 import {closePanel} from './panelMotion';
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -53,12 +54,12 @@ function Contact({copy,notify}){
 function Palette({close,openReader,copy,navigate}){
   const ref=useRef(null);
   const [query,setQuery]=useState('');
-  useEffect(()=>{ref.current.showModal();ref.current.querySelector("input")?.focus();},[]);
+  useModal(ref, 'input');
   const actions=[...sections.map(([label,id])=>({label:'Go to '+label,fn:()=>navigate(id)})),
     {label:'Copy email',fn:()=>copy(profile.email)},{label:'Copy phone',fn:()=>copy(profile.phone)},
     {label:'Download résumé PDF',fn:()=>{const a=document.createElement('a');a.href=profile.resume;a.download='Nani-Tulluri-Resume.pdf';a.click()}}];
   const results=[...actions.filter(a=>a.label.toLowerCase().includes(query.toLowerCase())),...(query?searchNotes(query):notes).map(n=>({label:n.title,fn:()=>openReader(n.id),note:true}))];
-  function run(item){close();item.fn()}
+  function run(item){ref.current.close();close();item.fn()}
   const dismiss=()=>closePanel(ref.current,close);
   return <dialog className="palette" ref={ref} aria-labelledby="palette-title" onCancel={e=>{e.preventDefault();dismiss()}} onClick={e=>{if(e.target===ref.current)dismiss()}}><div data-lenis-prevent><header><h2 id="palette-title">Command palette</h2><button onClick={dismiss}>Close</button></header><label className="cmd-input"><Icon name="search"/><input autoFocus placeholder="Search sections, notes or actions…" aria-label="Search commands" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&results[0])run(results[0]);if(e.key==='ArrowDown'){e.preventDefault();ref.current.querySelector('.results button')?.focus()}}}/></label><div className="results" onKeyDown={e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const row=e.target.closest('button');(e.key==='ArrowDown'?row?.nextElementSibling:row?.previousElementSibling)?.focus()}}>{results.map(item=><button key={item.label} onClick={()=>run(item)}><span>{item.label}</span><small>{item.note?'Note':'Action'}</small></button>)}{!results.length&&<p>No matches. Try “JDBC” or “email”.</p>}</div></div></dialog>
 }

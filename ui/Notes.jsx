@@ -1,5 +1,6 @@
+import {useModal} from './useModal';
 import {closePanel} from './panelMotion';
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { notes, searchNotes } from "./notes-data.js";
 import "./notes.css";
 
@@ -7,11 +8,7 @@ const featuredTags = ["Saviynt", "JML", "JDBC", "SoD", "InterviewPrep"];
 
 function Reader({ note, close }) {
   const ref = useRef(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  useModal(ref);
   const dismiss = () => closePanel(ref.current, close);
 
   return (

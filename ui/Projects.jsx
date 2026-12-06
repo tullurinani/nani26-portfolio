@@ -1,3 +1,4 @@
+import {useModal} from './useModal';
 import {closePanel} from './panelMotion';
 import React, { useEffect, useRef, useState } from 'react';
 import './projects.css';
@@ -105,11 +106,7 @@ function useResourceStatus(sectionRef) {
 function Architecture({ project, close }) {
   const dialog = useRef(null);
   const [selected, setSelected] = useState(0);
-  useEffect(() => {
-    const el = dialog.current;
-    el.showModal();
-    return () => { if (el.open) el.close(); };
-  }, []);
+  useModal(dialog);
   const dismiss=()=>closePanel(dialog.current,close);
   return <dialog ref={dialog} className="prj-dialog" aria-labelledby="architecture-name" onCancel={e=>{e.preventDefault();dismiss()}}
     onClick={e => { if (e.target === dialog.current) dismiss(); }}>
