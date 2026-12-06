@@ -36,13 +36,21 @@ function Socials(){return <div className="socials">{[['LinkedIn',profile.linkedi
 function Contact({copy,notify}){
   function draft(e){
     e.preventDefault();
+    for (const field of ['name','message']) {
+      const control = e.currentTarget.elements.namedItem(field);
+      if (!control.value.trim()) {
+        control.setCustomValidity(field === 'name' ? 'Enter your name.' : 'Enter a message.');
+        control.reportValidity();
+        return;
+      }
+    }
     const values=new FormData(e.currentTarget);
-    const body=values.get('message')+'\n\n'+values.get('name')+'\n'+values.get('email');
-    window.location.href='mailto:'+profile.email+'?subject='+encodeURIComponent('Portfolio enquiry from '+values.get('name'))+'&body='+encodeURIComponent(body);
+    const body=values.get('message').trim()+'\n\n'+values.get('name').trim()+'\n'+values.get('email');
+    window.location.href='mailto:'+profile.email+'?subject='+encodeURIComponent('Portfolio enquiry from '+values.get('name').trim())+'&body='+encodeURIComponent(body);
     notify('Email draft requested. Send it from your email app.');
   }
   return <section className="section wrap" id="contact"><p className="eyeline">Contact</p><div className="contact-layout"><div><h2>Let’s connect.</h2><p className="bodytext">Have a question about my IAM labs or a role in identity security? I’d love to hear from you.</p><div className="dock">{[['Email',profile.email,'mailto:'+profile.email],['Phone',profile.phone,'tel:+917675851745']].map(([label,value,href])=><div key={label}><a href={href}>{value}</a><button aria-label={'Copy '+label} onClick={()=>copy(value)}><Icon name="copy"/></button></div>)}</div><Socials/></div>
-    <motion.form onSubmit={draft} initial={false} className="contact-form">
+    <motion.form onInput={e=>e.target.setCustomValidity?.('')} onSubmit={draft} initial={false} className="contact-form">
       <label>Your name<input name="name" autoComplete="name" maxLength={90} required/></label>
       <label>Email address<input name="email" type="email" autoComplete="email" maxLength={254} required/></label>
       <label>Message<textarea name="message" rows="3" maxLength={1600} required/></label>
