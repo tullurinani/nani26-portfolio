@@ -89,3 +89,6 @@
 
 .lab-segment button,.lab-orbit-buttons button { min-width:44px; min-height:44px; }
 .lab-console-head { flex-wrap:wrap; gap:.75rem; }
+
+.lab-reset { min-height:44px; display:block; margin:.3rem auto 0; text-decoration:underline; text-underline-offset:.2rem; font-size:.875rem; }
+.lab-reset:disabled { opacity:.55; cursor:default; text-decoration:none; }

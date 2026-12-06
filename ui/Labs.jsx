@@ -40,6 +40,12 @@ export function About() {
     return () => timers.forEach(window.clearTimeout);
   }, [run]);
 
+  function resetSimulation() {
+    choose(0);
+    setRun(0);
+    setStep(0);
+  }
+
   function simulate(index) {
     choose(index);
     setStep(0);
@@ -54,18 +60,19 @@ export function About() {
       <div className="lab-console-grid">
         <div className="lab-controls">
           <p className="lab-caption">Choose an employee event</p>
-          <div className="lab-options" aria-label="Employee personas">
+          <div className="lab-options" role="group" aria-label="Employee personas">
             {lifecycle.map((item,i) => <button key={item.stage} type="button" aria-pressed={selected === i} onClick={() => simulate(i)}><span>{item.stage}</span>{item.persona}<b aria-hidden="true">↗</b></button>)}
           </div>
           <p className="lab-detail">{flow.detail}</p>
           <button className="lab-run" type="button" onClick={() => simulate(selected)}>{run ? 'Replay event' : 'Run simulation'} <span aria-hidden="true">→</span></button>
+          <button className="lab-reset" type="button" disabled={!run} onClick={resetSimulation}>Reset simulation</button>
         </div>
         <div className="lab-output">
           <div className="lab-path" aria-label="Provisioning sequence">
             {systems.map((system,i) => <div key={system} className={'lab-node'+(step > i ? ' done':'')}><span aria-hidden="true">{step > i ? '✓' : String(i+1).padStart(2,'0')}</span><strong>{system}</strong></div>)}
           </div>
           <div className="lab-log"><div><span>EVENT LOG</span><span>JSON</span></div><pre ref={outputRef} tabIndex={0} aria-label="Simulated JSON event output">{JSON.stringify({identity:flow.identity, event:flow.event, operations: systems.slice(0, step).map((system,i) => ({system, action:flow.actions[i]}))},null,2).split(/("[^"]*"(?=:))/g).map((part,i)=>i % 2 ? <span className="log-key" key={i}>{part}</span> : part)}</pre></div>
-          <span className="lab-outcome" role="status">{step === 3 ? flow.result+' · 3 systems processed' : run ? 'Processing employee event…' : 'Ready to simulate'}</span>
+          <span className="lab-outcome" role="status">{step === systems.length ? flow.stage+' · '+flow.result+' · '+systems.length+' systems processed' : run ? 'Processing employee event…' : 'Ready to simulate'}</span>
         </div>
       </div>
     </div>
