@@ -45,5 +45,6 @@ This is a static portfolio hosted with GitHub Pages. It does not include a serve
 ## Verification before publishing
 
 - Run `npm test` with Python 3 and Node.js 22.12 or newer. The tests resolve local links, check sitemap pages and exercise note search and the demo with simulated camera streams. No hardware or model downloads are required.
+- After the production build, run `npm run test:browser`. Set `CHROME_PATH` to the absolute path of a local Chrome or Chromium executable, or install the bundled browser with `npx playwright-core install chromium`. The test serves files from the checkout inside Chromium, blocks external requests and uses synthetic contact fields. It opens each note and architecture dialog and tests mobile keyboard navigation without sending email.
 - For React or bundled CSS changes, build with `npm run build` and review the generated files in `assets/build/`. Update the corresponding asset version in `index.html` when its bytes change. Keep old imports working until the new assets are available.
 - The project overviews, demo and error page are served directly from the repository. Test those files with the static server. Check the site after publishing, including a direct visit to a project URL and a return to the homepage.

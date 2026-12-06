@@ -58,6 +58,44 @@ try {
     await escape();
     assert.ok(await focused(card));
   }
+  const menu = button('Toggle navigation');
+  await menu.click();
+  await page.waitForSelector('#primary-nav a:focus');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.hamb:focus');
+  await menu.click();
+  await page.getByRole('link',{name:'Contact',exact:true}).click();
+  await page.waitForSelector('#contact:focus');
+  assert.equal(await menu.getAttribute('aria-expanded'),'false');
+  await page.getByLabel('Your name').fill('   ');
+  await page.getByLabel('Email address').fill('test@example.org');
+  await page.getByLabel('Message',{exact:true}).fill('Example');
+  await button('Open email draft').click();
+  assert.ok(await page.locator('input[name=name]').evaluate(el=>el.validity.customError));
+  await page.getByLabel('Your name').fill('Example');
+  assert.ok(await page.locator('input[name=name]').evaluate(el=>el.validity.valid));
+
+  const trigger = button(/Open command palette/);
+  await trigger.click();
+  const query = page.getByRole('textbox',{name:'Search commands'});
+  await query.fill('previousDepartment');
+  await query.press('ArrowDown');
+  await page.waitForSelector('.results button:focus');
+  await page.keyboard.press('ArrowUp');
+  assert.ok(await focused(query));
+  await query.press('Enter');
+  await page.waitForSelector('.note-reader[open]');
+  await escape();
+  assert.ok(await focused(trigger), 'Palette reader should return to the search button');
+  const search = page.getByRole('searchbox');
+  await search.fill('zzzzdoesnotexist');
+  await button('Clear search and filters').click();
+  assert.ok(await focused(search));
+  assert.equal(await search.inputValue(),'');
+  await button('Recruiter quick brief').click();
+  await page.waitForSelector('#brief:focus');
+  await button('Close brief').click();
+  await page.waitForSelector('.brief-toggle:focus');
   assert.deepEqual(errors, []);
   console.log('Passed',notes.length,'study notes and',await cards.count(),'project dialogs.');
 } finally {
