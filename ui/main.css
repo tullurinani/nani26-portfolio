@@ -129,3 +129,12 @@ button:not(.primary):hover,.secondary:hover {
 .palette .results button { min-height:44px; align-items:center; }
 .results button:focus-visible { outline-offset:-3px; background:var(--wash); }
 .palette header button { min-height:44px; }
+
+html:has(dialog[open]) { overflow:hidden; }
+.palette, .prj-dialog, .note-reader { overscroll-behavior:contain; }
+@media (max-height:480px) {
+  .palette { max-height:95dvh; padding:.75rem; }
+  .palette .cmd-input { margin:.5rem 0; }
+  .palette .results { max-height:none; overflow:visible; }
+  .note-reader .reader-bar { padding-block:.5rem; }
+}

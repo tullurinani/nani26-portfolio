@@ -121,7 +121,7 @@ function App(){
     try { localStorage.setItem('nani-theme', theme); } catch {}
   }, [light]);
   useEffect(()=>{
-    const scroller = reduced ? null : new Lenis({autoRaf:true,allowNestedScroll:true});
+    const scroller = reduced ? null : new Lenis({autoRaf:true,allowNestedScroll:true,prevent:node=>node instanceof Element && !!node.closest('dialog[open]')});
     scrollController.current = scroller;
     function intercept(event) {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
