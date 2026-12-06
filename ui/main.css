@@ -125,3 +125,7 @@ button:not(.primary):hover,.secondary:hover {
 @media (max-width: 310px) {
   .navrow { flex-wrap: wrap; height: auto; padding-block: .35rem; }
 }
+
+.palette .results button { min-height:44px; align-items:center; }
+.results button:focus-visible { outline-offset:-3px; background:var(--wash); }
+.palette header button { min-height:44px; }
