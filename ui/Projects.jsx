@@ -1,6 +1,6 @@
 import {useModal} from './useModal';
 import {closePanel} from './panelMotion';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import './projects.css';
 
 const repo = 'https://github.com/tullurinani/nani26-portfolio';
@@ -9,7 +9,7 @@ const projects = [
     name: 'AI Resume Screening & Interview Evaluation', label: 'Application development', motif: 'document',
     intro: 'From a résumé upload to a skill-based interview and a staff review.',
     tools: ['Python', 'Django', 'SQLite / MySQL', 'PDF / DOCX'],
-    url: './projects/resume-analyzer/', resource: 'Overview', marker: 'Resume Analyzer',
+    url: './projects/resume-analyzer/', resource: 'Overview',
     source: 'https://github.com/tullurinani/Resume-Analyzer',
     nodes: [
       ['Upload', 'Candidates submit a PDF or DOCX résumé through the Django application.'],
@@ -22,7 +22,7 @@ const projects = [
     name: 'Saviynt EIC — IAM Practice Lab', label: 'Identity governance', motif: 'identity',
     intro: 'Following an identity change through imports, access rules and governance checks.',
     tools: ['Saviynt EIC', 'IGA', 'SoD', 'JML'],
-    url: './docs/learning/saviynt-rules-engineering.md', resource: 'Notes', marker: 'Saviynt rules engineering',
+    url: './docs/learning/saviynt-rules-engineering.md', resource: 'Notes',
     link: repo + '/blob/main/docs/learning/saviynt-rules-engineering.md',
     nodes: [
       ['Import', 'An authoritative source supplies identity attributes for the identity warehouse.'],
@@ -35,7 +35,7 @@ const projects = [
     name: 'SailPoint IdentityIQ & Active Directory Lab', label: 'Directory integration', motif: 'directory',
     intro: 'Mapping directory accounts and database records back to individual identities.',
     tools: ['IdentityIQ', 'LDAP', 'JDBC'],
-    url: './docs/learning/sailpoint-application-onboarding.md', resource: 'Notes', marker: 'SailPoint IdentityIQ',
+    url: './docs/learning/sailpoint-application-onboarding.md', resource: 'Notes',
     link: repo + '/blob/main/docs/learning/sailpoint-application-onboarding.md',
     nodes: [
       ['Connect', 'The local IdentityIQ lab connects to directory, JDBC and delimited sources.'],
@@ -48,7 +48,7 @@ const projects = [
     name: 'Paddy Crop Disease Detection', label: 'Machine learning', motif: 'crop',
     intro: 'A rice-leaf image classifier with a training pipeline and a Streamlit upload interface.',
     tools: ['TensorFlow / Keras', 'MobileNetV2', 'Streamlit', 'Python'],
-    url: './projects/paddy-crop-disease-detection/', resource: 'Overview', marker: 'Paddy Crop Disease',
+    url: './projects/paddy-crop-disease-detection/', resource: 'Overview',
     source: repo + '/tree/main/projects/paddy-crop-disease-detection',
     nodes: [
       ['Dataset', 'A labelled rice-leaf dataset must be supplied in class-specific directories.'],
@@ -61,7 +61,7 @@ const projects = [
     name: 'Driver Drowsiness Detection', label: 'Computer vision', motif: 'eye',
     intro: 'A webcam prototype that tracks eye visibility and alerts on sustained changes.',
     tools: ['Python', 'OpenCV', 'Haar cascades', 'Tkinter'],
-    url: './projects/driver-drowsiness-detection/web/', resource: 'Demo page', marker: 'Driver Alert',
+    url: './projects/driver-drowsiness-detection/web/', resource: 'Demo page',
     source: repo + '/tree/main/projects/driver-drowsiness-detection',
     nodes: [
       ['Capture', 'The Python desktop prototype reads video frames from a webcam.'],
@@ -71,37 +71,6 @@ const projects = [
     ]
   }
 ];
-
-function useResourceStatus(sectionRef) {
-  const [status, setStatus] = useState({});
-  useEffect(() => {
-    const controller = new AbortController();
-    let started = false;
-    let active = true;
-    const check = () => {
-      if (started) return;
-      started = true;
-      projects.forEach(async ({ url, marker }) => {
-        let result = 'unknown';
-        try {
-          const response = await fetch(url, { signal: controller.signal });
-          if (response.ok) result = (await response.text()).includes(marker) ? 'available' : 'unavailable';
-          else if (response.status === 404 || response.status === 410) result = 'unavailable';
-        } catch {
-          // Offline and cancelled requests do not establish a resource's availability.
-        }
-        if (active) setStatus(previous => ({ ...previous, [url]: result }));
-      });
-    };
-    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { check(); observer.disconnect(); }
-    }, { rootMargin: '250px' }) : null;
-    if (observer) observer.observe(sectionRef.current);
-    else check();
-    return () => { active = false; observer?.disconnect(); controller.abort(); };
-  }, [sectionRef]);
-  return status;
-}
 
 function Architecture({ project, close }) {
   const dialog = useRef(null);
@@ -123,7 +92,7 @@ function Architecture({ project, close }) {
   </dialog>;
 }
 
-function Card({ project, status, open }) {
+function Card({ project, open }) {
   const tilt = e => {
     if (e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const el = e.currentTarget, bounds = el.getBoundingClientRect();
@@ -131,10 +100,9 @@ function Card({ project, status, open }) {
     el.style.setProperty('--yaw', (((e.clientX - bounds.left) / bounds.width - 0.5) * 4) + 'deg');
   };
   const reset = e => { e.currentTarget.style.removeProperty('--pitch'); e.currentTarget.style.removeProperty('--yaw'); };
-  const statusText = status === 'available' ? project.resource + ' online' : status === 'unavailable' ? project.resource + ' unavailable' : project.resource;
   return <article className="prj-card" onPointerMove={tilt} onPointerLeave={reset}>
     <div className="prj-card-head"><span aria-hidden="true" className={'prj-icon ' + project.motif}><i/><i/><i/></span>
-      <span className="prj-status" data-state={status}>{statusText}</span></div>
+      <span className="prj-status">{project.resource}</span></div>
     <span className="prj-label">{project.label}</span>
     <h3>{project.name}</h3>
     <p>{project.intro}</p>
@@ -145,12 +113,10 @@ function Card({ project, status, open }) {
 }
 
 export default function Projects() {
-  const section = useRef(null);
-  const status = useResourceStatus(section);
   const [active, setActive] = useState(null);
-  return <section ref={section} id="projects" className="section wrap" aria-labelledby="projects-heading">
+  return <section id="projects" className="section wrap" aria-labelledby="projects-heading">
     <div className="prj-heading"><h2 id="projects-heading">Selected projects</h2></div>
-    <div className="prj-grid">{projects.map(project => <Card key={project.name} project={project} status={status[project.url]} open={() => setActive(project)} />)}</div>
+    <div className="prj-grid">{projects.map(project => <Card key={project.name} project={project} open={() => setActive(project)} />)}</div>
     {active && <Architecture project={active} close={() => setActive(null)} />}
   </section>;
 }
