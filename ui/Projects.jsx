@@ -93,14 +93,7 @@ function Architecture({ project, close }) {
 }
 
 function Card({ project, open }) {
-  const tilt = e => {
-    if (e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const el = e.currentTarget, bounds = el.getBoundingClientRect();
-    el.style.setProperty('--pitch', ((0.5 - (e.clientY - bounds.top) / bounds.height) * 4) + 'deg');
-    el.style.setProperty('--yaw', (((e.clientX - bounds.left) / bounds.width - 0.5) * 4) + 'deg');
-  };
-  const reset = e => { e.currentTarget.style.removeProperty('--pitch'); e.currentTarget.style.removeProperty('--yaw'); };
-  return <article className="prj-card" onPointerMove={tilt} onPointerLeave={reset}>
+  return <article className="prj-card">
     <div className="prj-card-head"><span aria-hidden="true" className={'prj-icon ' + project.motif}><i/><i/><i/></span>
       <span className="prj-status">{project.resource}</span></div>
     <span className="prj-label">{project.label}</span>
