@@ -41,3 +41,7 @@
 @media(prefers-reduced-motion:reduce) { .note-reader[open] { animation: none; } .notes-row { transition: none; } }
 
 .notes-help { display: block; margin-top: .45rem; font-size: .78rem; color: var(--muted); }
+
+.sample-tools { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; padding:0 1rem 1rem; font-size:.875rem; }
+.sample-tools button { min-height:44px; padding:.5rem .85rem; border:1px solid var(--control); border-radius:.5rem; }
+.sample-tools span { color:var(--muted); }

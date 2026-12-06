@@ -9,6 +9,22 @@ const featuredTags = ["Saviynt", "JML", "JDBC", "SoD", "InterviewPrep"];
 function Reader({ note, close }) {
   const ref = useRef(null);
   useModal(ref);
+  const sample = useRef(null);
+  const [feedback, setFeedback] = useState('');
+  async function copyExample() {
+    try {
+      await navigator.clipboard.writeText(note.snippet);
+      setFeedback('Example copied.');
+    } catch {
+      if (!sample.current) return;
+      const range = document.createRange();
+      range.selectNodeContents(sample.current);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      setFeedback('Use the Copy command on the selected example.');
+    }
+  }
   const dismiss = () => closePanel(ref.current, close);
 
   return (
@@ -29,7 +45,12 @@ function Reader({ note, close }) {
         <p className="reader-intro">{note.excerpt}</p>
         <div className="reader-tags">{note.tags.map(tag => <span key={tag}>#{tag}</span>)}</div>
         {note.paragraphs.map(text => <p key={text}>{text}</p>)}
-        <figure><figcaption>{note.format}</figcaption><pre><code>{note.snippet}</code></pre></figure>
+        <figure><figcaption>{note.format}</figcaption><pre><code ref={sample}>{note.snippet}</code></pre>
+          <div className="sample-tools">
+            <button type="button" onClick={copyExample}>Copy example</button>
+            <span role="status">{feedback}</span>
+          </div>
+        </figure>
       </article>
     </dialog>
   );
