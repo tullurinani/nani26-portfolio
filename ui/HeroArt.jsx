@@ -154,16 +154,22 @@ export default function HeroArt({light = false}) {
     update();
     media.addEventListener("change",update);
     const el = root.current;
-    let inView = true;
-    const sync = () => setVisible(inView && !document.hidden);
-    const watcher = new IntersectionObserver(([entry]) => { inView=entry.isIntersecting; sync(); });
-    watcher.observe(el);
-    const scroll = () => { input.current.scroll = Math.min(1, Math.max(0,-el.getBoundingClientRect().top / Math.max(1,el.offsetHeight))); };
-    scroll();
+    let inView = false;
+    const scroll = () => {
+      if (!inView || document.hidden || !media.matches) return;
+      const bounds = el.getBoundingClientRect();
+      input.current.scroll = Math.min(1, Math.max(0,-bounds.top / Math.max(1,bounds.height)));
+    };
+    const sync = () => { setVisible(inView && !document.hidden); scroll(); };
+    const watcher = window.IntersectionObserver && new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    });
+    watcher?.observe(el);
     window.addEventListener("scroll",scroll,{passive:true});
     document.addEventListener("visibilitychange",sync);
     return () => {
-      watcher.disconnect();
+      watcher?.disconnect();
       window.removeEventListener("scroll",scroll);
       document.removeEventListener("visibilitychange",sync);
       media.removeEventListener("change",update);
