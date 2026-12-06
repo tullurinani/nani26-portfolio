@@ -86,3 +86,6 @@
 .lab-log .log-key { color:var(--cyan); font-weight:600; }
 .lab-log > div { background:var(--panel); }
 .lab-tags li { color:var(--cyan); background:var(--bg); }
+
+.lab-segment button,.lab-orbit-buttons button { min-width:44px; min-height:44px; }
+.lab-console-head { flex-wrap:wrap; gap:.75rem; }

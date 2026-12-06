@@ -92,7 +92,9 @@ export function Experience() {
 }
 
 export function Skills() {
-  const [list, setList] = useState(false);
+  const [list, setList] = useState(() =>
+    window.matchMedia('(max-width: 620px), (prefers-reduced-motion: reduce)').matches
+  );
   const [category, setCategory] = useState(0);
   const [angle, setAngle] = useState(0);
   const drag = useRef(null);
@@ -101,9 +103,9 @@ export function Skills() {
   return <section id="skills" className="section wrap lab-section" aria-labelledby="skills-heading">
     <Heading><span id="skills-heading">My technical toolkit.</span></Heading>
     <div className="lab-skill-box">
-      <div className="lab-console-head"><h3>Skill explorer</h3><div className="lab-segment" aria-label="Skill view">{['Orbit','List'].map((name,i) => <button key={name} type="button" aria-pressed={list===Boolean(i)} onClick={()=>setList(Boolean(i))}>{name}</button>)}</div></div>
+      <div className="lab-console-head"><h3>Skill explorer</h3><div className="lab-segment" role="group" aria-label="Skill view">{['Orbit','List'].map((name,i) => <button key={name} type="button" aria-pressed={list===Boolean(i)} onClick={()=>setList(Boolean(i))}>{name}</button>)}</div></div>
       {list ? <div className="lab-skill-list">{groups.map(([name, items]) => <article key={name}><h4>{name}</h4><ul className="lab-tags">{items.map(item => <li key={item}>{item}</li>)}</ul></article>)}</div> :
-        <div className="lab-skill-layout"><div className="lab-categories">{groups.map(([name],i) => <button key={name} type="button" aria-pressed={category===i} onClick={()=>{setCategory(i);setAngle(0);}}>{name}<span aria-hidden="true">↗</span></button>)}</div>
+        <div className="lab-skill-layout"><div className="lab-categories" role="group" aria-label="Skill categories">{groups.map(([name],i) => <button key={name} type="button" aria-pressed={category===i} onClick={()=>{setCategory(i);setAngle(0);}}>{name}<span aria-hidden="true">↗</span></button>)}</div>
           <div className="lab-orbit-panel">
             <div className="lab-orbit" aria-label={groups[category][0]+' skill orbit'} onPointerDown={e=>{drag.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{if(drag.current===null)return;rotate((e.clientX-drag.current)*.009);drag.current=e.clientX;}} onLostPointerCapture={()=>{drag.current=null;}}>
               <div className="lab-ring one"/><div className="lab-ring two"/><div className="lab-ring three"/><div className="lab-orbit-core" aria-hidden="true"/>
