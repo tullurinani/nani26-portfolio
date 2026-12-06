@@ -18,3 +18,11 @@ test('unknown topics and impossible tag combinations have no hits', () => {
   assert.deepEqual(searchNotes('zzunlistedword'), []);
   assert.deepEqual(searchNotes('#missingtag JDBC'), []);
 });
+
+test('search finds identifiers shown only in examples', () => {
+  assert.ok(searchNotes('previousDepartment').some(n => n.snippet.includes('previousDepartment')));
+  assert.ok(searchNotes('getConnection').some(n => n.snippet.includes('getConnection')));
+});
+test('short terms do not match fragments of longer words', () => {
+  assert.deepEqual(searchNotes('dbc'), []);
+});

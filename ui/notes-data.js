@@ -272,7 +272,10 @@ const models = notes.map(note => {
     vocabulary.add(word);
     counts.set(word, (counts.get(word) || 0) + 1);
   }
-  return { counts, size: words.length };
+  const headline = [note.title, note.category, ...note.tags].join(" ").toLowerCase();
+  const body = [note.excerpt, ...note.paragraphs, note.format, note.snippet].join(" ").toLowerCase();
+  return { counts, size: words.length, headline, body,
+    titleTerms: new Set(terms(headline)), bodyTerms: new Set(terms(body)) };
 });
 
 export function searchNotes(query = "") {
@@ -284,12 +287,11 @@ export function searchNotes(query = "") {
   const known = words.filter(word => vocabulary.has(word));
   // Equal-prior multinomial Naive Bayes scores combine with direct text hits.
   return candidates.map(note => {
-    const { counts, size } = models[note.id];
-    const headline = [note.title, note.category, ...note.tags].join(" ").toLowerCase();
-    const body = [note.excerpt, ...note.paragraphs].join(" ").toLowerCase();
-    const hasEvidence = words.some(word => counts.has(word) || headline.includes(word) || body.includes(word));
+    const { counts, size, headline, body, titleTerms, bodyTerms } = models[note.id];
+    const matches = (word, text, tokens) => word.length <= 3 ? tokens.has(word) : text.includes(word);
+    const hasEvidence = words.some(word => counts.has(word) || matches(word, headline, titleTerms) || matches(word, body, bodyTerms));
     const intent = known.reduce((score, word) => score + Math.log((1 + (counts.get(word) || 0)) / (size + vocabulary.size)), 0);
-    const direct = words.reduce((score, word) => score + (headline.includes(word) ? 2 : 0) + (body.includes(word) ? 0.4 : 0), 0);
+    const direct = words.reduce((score, word) => score + (matches(word, headline, titleTerms) ? 2 : 0) + (matches(word, body, bodyTerms) ? 0.4 : 0), 0);
     return {note, score: intent + direct + (headline.includes(plain) ? 4 : 0), hasEvidence};
   }).filter(row => row.hasEvidence).sort((a, b) => b.score - a.score || a.note.id - b.note.id).map(row => row.note);
 }
