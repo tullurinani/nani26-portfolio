@@ -85,7 +85,7 @@ function Architecture({ project, close }) {
       <p>{project.intro}</p>
       <ol className="prj-flow" aria-label="Architecture stages">{project.nodes.map(([name], i) =>
         <li key={name}><button aria-pressed={selected === i} onClick={() => setSelected(i)}>{name}</button></li>)}</ol>
-      <div key={selected} className="prj-stage" aria-live="polite"><strong>{project.nodes[selected][0]}</strong><p>{project.nodes[selected][1]}</p></div>
+      <div className="prj-stage" role="status" aria-atomic="true"><strong>{project.nodes[selected][0]}</strong><p>{project.nodes[selected][1]}</p></div>
       <a href={project.link || project.url}>{project.resource === 'Notes' ? 'Read lab notes' : project.resource === 'Demo page' ? 'Open browser demo' : 'Read project overview'} ↗</a>
       {project.source && <a href={project.source}>Source code ↗</a>}
     </div>
@@ -107,7 +107,7 @@ function Card({ project, open }) {
     <h3>{project.name}</h3>
     <p>{project.intro}</p>
     <ul className="prj-tags" aria-label="Technology stack">{project.tools.map(tool => <li key={tool}>{tool}</li>)}</ul>
-    <div className="prj-actions"><button onClick={open} aria-label={'View architecture for ' + project.name}>Architecture <span aria-hidden="true">→</span></button>
+    <div className="prj-actions"><button aria-haspopup="dialog" onClick={open} aria-label={'View architecture for ' + project.name}>Architecture <span aria-hidden="true">→</span></button>
       <a href={project.link || project.url} aria-label={'Open ' + project.resource + ' for ' + project.name}>{project.resource} ↗</a></div>
   </article>;
 }

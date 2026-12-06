@@ -11,8 +11,6 @@
 .prj-label { font-size:.67rem; text-transform:uppercase; letter-spacing:.13em; color:var(--cyan); }
 .prj-status { font-size:.67rem; display:inline-flex; align-items:center; gap:.4rem; color:var(--muted); }
 .prj-status::before { content:''; width:.38rem; height:.38rem; border-radius:50%; background:currentColor; }
-.prj-status[data-state=available]::before { background:var(--accent); box-shadow:0 0 .5rem color-mix(in srgb,var(--accent) 50%,transparent); }
-.prj-status[data-state=unavailable]::before { background:var(--amber); }
 .prj-icon { display:inline-grid; place-items:center; width:2.9rem; height:2.9rem; border:1px solid color-mix(in srgb,currentColor 32%,transparent); border-radius:.7rem; color:var(--cyan); background:color-mix(in srgb,currentColor 8%,transparent); }
 .prj-icon i { grid-area:1/1; border:1.5px solid currentColor; width:1.05rem; height:1.05rem; }
 .prj-icon.document i { width:.8rem; height:1rem; transform:skewY(-13deg); background:var(--panel); }
@@ -42,10 +40,10 @@
 .prj-actions button { padding:.3rem 0; }
 .prj-actions a,.prj-dialog a { color:var(--accent); }
 .prj-actions a:hover,.prj-actions button:hover,.prj-dialog a:hover { text-decoration:underline; text-underline-offset:.22em; }
-.prj-dialog { position:fixed; inset:0; margin:auto; width:min(41rem,92vw); max-height:85vh; padding:0; border:1px solid var(--line); border-radius:1.15rem; color:var(--ink); background:var(--panel); box-shadow:0 30px 100px #0007; }
+.prj-dialog { position:fixed; inset:0; margin:auto; width:min(41rem,92vw); max-height:85vh; max-height:85dvh; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; padding:0; border:1px solid var(--line); border-radius:1.15rem; color:var(--ink); background:var(--panel); box-shadow:0 30px 100px #0007; }
 .prj-dialog::backdrop { background:rgb(202 181 147 / .53); backdrop-filter:blur(6px); }
 .prj-dialog-inner { padding:clamp(1.25rem,3vw,2rem); }
-.prj-dialog-bar button { border:1px solid var(--line); border-radius:50%; width:2.25rem; height:2.25rem; font-size:1.3rem; }
+.prj-dialog-bar button { border:1px solid var(--line); border-radius:50%; flex:none; width:44px; height:44px; font-size:1.3rem; }
 .prj-dialog h3 { font-size:clamp(1.5rem,3vw,2.4rem); line-height:1.15; letter-spacing:-.045em; margin:1.25rem 0 .75rem; }
 .prj-dialog a { display:inline-block; margin:1.25rem 1.1rem 0 0; }
 .prj-flow { margin:1.6rem 0 1rem; list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:.45rem; }
@@ -68,3 +66,8 @@
 .prj-card-head {grid-column:1;grid-row:1/6;align-self:start;align-items:flex-start;flex-direction:column;gap:.85rem}
 .prj-card h3 {font-family:Georgia,serif;font-weight:400}
 @media(max-width:620px){.prj-card,.prj-card:nth-child(-n+2){display:flex;padding-inline:0}.prj-card-head{flex-direction:row;width:100%}}
+
+.prj-dialog-bar { position:sticky; top:0; background:var(--panel); z-index:1; padding-block:.5rem; }
+.prj-dialog { scroll-padding-top:5rem; }
+.prj-dialog .prj-flow button, .prj-actions > *, .prj-dialog a { display:inline-flex; align-items:center; min-height:44px; }
+.prj-flow li, .prj-flow button { min-width:0; max-width:100%; }
