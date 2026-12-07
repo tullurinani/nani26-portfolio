@@ -10,6 +10,9 @@ export default defineConfig({
         .replace(/<link rel="stylesheet" href="assets\/build\/main\.css(?:\?v=[\w-]+)?">/, '');
     }
   }],
+  // Pages serves the entry under assets/build with a cache-busting query.
+  // Resolve preloads beside it and keep lazy chunks from re-importing the entry.
+  base: './',
   publicDir: false,
   build: {
     outDir: 'assets/build',
@@ -17,7 +20,13 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: 'ui/main.jsx',
-      output: { entryFileNames: 'portfolio.js', assetFileNames: '[name][extname]' }
+      output: {
+        entryFileNames: 'portfolio.js',
+        assetFileNames: '[name][extname]',
+        manualChunks: id => {
+          if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id) || id.includes('commonjsHelpers')) return 'react';
+        }
+      }
     }
   }
 });

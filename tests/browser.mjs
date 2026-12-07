@@ -174,6 +174,20 @@ try {
   await page.waitForSelector('.notes-row:nth-child(5):focus');
   assert.equal(await page.locator('.nt-play button').count(), 0);
   await page.emulateMedia({reducedMotion:'no-preference'});
+  // A lazy chunk importing the unversioned entry mounts the application twice.
+  if (await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2')) &&
+      await button('Play 3D').count()) {
+    const entries = [];
+    const watch = request => entries.push(new URL(request.url()).pathname);
+    page.on('request', watch);
+    await button('Play 3D').click();
+    await page.waitForSelector('.nt-canvas canvas', {timeout:15000});
+    await page.waitForFunction(() => !document.querySelector('.nt-play span').textContent);
+    await button('Stop 3D').click();
+    await page.locator('.nt-canvas').waitFor({state:'detached'});
+    page.off('request', watch);
+    assert.ok(!entries.includes('/assets/build/portfolio.js'));
+  }
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'deviceMemory', {value:8});
     window.WebGL2RenderingContext ||= class {};
@@ -195,7 +209,9 @@ try {
   await button('Play 3D').click();
   await page.getByText('3D unavailable').waitFor();
   assert.equal(await page.evaluate(() => window.glAttempts), 1);
-  assert.deepEqual(chunks, ['/assets/build/portfolio.js']);
+  assert.equal(chunks.length, 2);
+  assert.equal(chunks[0], '/assets/build/portfolio.js');
+  assert.match(chunks[1], /^\/assets\/build\/react-[\w-]+\.js$/);
   assert.ok(await page.locator('.nt-frame img').isVisible());
   assert.deepEqual(errors, []);
   console.log('Passed',notes.length,'study notes and',await cards.count(),'project dialogs.');
