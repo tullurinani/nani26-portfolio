@@ -121,6 +121,22 @@ try {
   await query.fill('Go to Contact');
   await query.press('Enter');
   await page.waitForSelector('#contact:focus');
+  await page.locator('.lab-options button').nth(1).click();
+  await button('Reset simulation').click();
+  const download = page.getByRole('link',{name:'Download JSON'});
+  assert.equal(await download.count(), 0);
+  for (const [index,event] of ['employee.joined','department.changed','contract.ended'].entries()) {
+    await page.locator('.lab-options button').nth(index).click();
+    await download.waitFor();
+    const [file] = await Promise.all([page.waitForEvent('download'),download.click()]);
+    const data = JSON.parse(await readFile(await file.path(),'utf8'));
+    assert.equal(data.event, event);
+    assert.equal(data.operations.length, 3);
+    assert.deepEqual(data, JSON.parse(await page.locator('.lab-log pre').textContent()));
+    await file.delete();
+    await button('Reset simulation').click();
+    assert.ok(await button('Reset simulation').isDisabled());
+  }
   assert.deepEqual(errors, []);
   console.log('Passed',notes.length,'study notes and',await cards.count(),'project dialogs.');
 } finally {
