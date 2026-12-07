@@ -29,6 +29,10 @@ export function About() {
   const [step, setStep] = useState(0);
   const flow = lifecycle[selected];
   const outputRef = useRef(null);
+  const eventJSON = JSON.stringify({
+    identity:flow.identity, event:flow.event,
+    operations:systems.slice(0,step).map((system,i) => ({system,action:flow.actions[i]}))
+  }, null, 2);
 
   useEffect(() => {
     if (outputRef.current) outputRef.current.scrollTop = outputRef.current.scrollHeight;
@@ -71,7 +75,9 @@ export function About() {
           <div className="lab-path" aria-label="Provisioning sequence">
             {systems.map((system,i) => <div key={system} className={'lab-node'+(step > i ? ' done':'')}><span aria-hidden="true">{step > i ? '✓' : String(i+1).padStart(2,'0')}</span><strong>{system}</strong></div>)}
           </div>
-          <div className="lab-log"><div><span>EVENT LOG</span><span>JSON</span></div><pre ref={outputRef} tabIndex={0} aria-label="Simulated JSON event output">{JSON.stringify({identity:flow.identity, event:flow.event, operations: systems.slice(0, step).map((system,i) => ({system, action:flow.actions[i]}))},null,2).split(/("[^"]*"(?=:))/g).map((part,i)=>i % 2 ? <span className="log-key" key={i}>{part}</span> : part)}</pre></div>
+          <div className="lab-log"><div><span>EVENT LOG</span>{step === systems.length ?
+            <a download={'sample-'+flow.stage.toLowerCase()+'.json'} href={'data:application/json;charset=utf-8,'+encodeURIComponent(eventJSON)}>Download JSON</a>
+            : <span>JSON</span>}</div><pre ref={outputRef} tabIndex={0} aria-label="Simulated JSON event output">{eventJSON.split(/("[^"]*"(?=:))/g).map((part,i)=>i % 2 ? <span className="log-key" key={i}>{part}</span> : part)}</pre></div>
           <span className="lab-outcome" role="status">{step === systems.length ? flow.stage+' · '+flow.result+' · '+systems.length+' systems processed' : run ? 'Processing employee event…' : 'Ready to simulate'}</span>
         </div>
       </div>
