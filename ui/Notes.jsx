@@ -108,7 +108,7 @@ export default function Notes({ openNote, setOpenNote }) {
       </div>
       {!results.length && <div className="notes-empty">Try another keyword or remove a topic.</div>}
       {!filtering && <button className="notes-more" type="button" aria-expanded={expanded} aria-controls="note-results" onClick={toggleList}>{expanded ? "Show fewer notes" : "Browse all " + notes.length + " notes"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>}
-      {current && <Reader note={current} close={() => setOpenNote(null)}/>}
+      {current && <Reader key={current.id} note={current} close={() => setOpenNote(null)}/>}
     </section>
   );
 }

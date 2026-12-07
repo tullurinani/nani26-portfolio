@@ -1,3 +1,4 @@
+import {parseNoteHash} from './NoteLinks.js';
 import {useModal} from './useModal';
 import {closePanel} from './panelMotion';
 import React, {useEffect, useRef, useState} from 'react';
@@ -146,7 +147,29 @@ function App(){
   useEffect(()=>{const handler=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(e.repeat || e.isComposing || document.querySelector('dialog[open]:not(.palette)'))return;
     if(primaryNav.current?.contains(document.activeElement))menuButton.current?.focus();
     setMenu(false);setPalette(v=>!v)}if(e.key==='Escape' && menuButton.current?.getAttribute('aria-expanded')==='true'){setMenu(false);menuButton.current.focus()}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)},[]);
-  useEffect(()=>{if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())},[]);
+  useEffect(() => {
+    function followHash() {
+      const id = parseNoteHash(location.hash);
+      setOpenNote(id);
+      if (id !== null) {
+        setPalette(false);
+        setActiveProject(null);
+        setMenu(false);
+        navigateToSection('notes', null, false);
+      }
+    }
+    followHash();
+    const frame = requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+    window.addEventListener('hashchange', followHash);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', followHash);
+    };
+  }, []);
+  function selectNote(id) {
+    if (id === null && parseNoteHash(location.hash) !== null) history.replaceState(history.state, '', '#notes');
+    setOpenNote(id);
+  }
   function notify(message){setToast(message);clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(''),3400)}
   async function copy(value){try{await navigator.clipboard.writeText(value);notify('Copied '+value)}catch{notify('Copy unavailable. Select the contact text to copy it manually.')}}
   const briefButton = useRef(null);
@@ -176,7 +199,7 @@ function App(){
       <div className="hero-actions"><a className="primary" href="#projects">Explore my work <Icon name="arrow"/></a><a className="secondary" href={profile.resume} download="Nani-Tulluri-Resume.pdf">Download résumé <Icon name="arrow"/></a></div><Socials/>
     </motion.div><HeroArt light={light}/>
   </div><div className="hero-meta wrap"><div><Icon name="pin"/><span>Based in<strong>Hyderabad, India</strong></span></div><div><Icon name="shield"/><span>Core tools<strong>Java, SQL &amp; JDBC</strong></span></div><div><Icon name="layers"/><span>Education<strong>B.Tech, Data Science · 2026</strong><small>Malla Reddy Engineering College</small></span></div></div></section>
-  <About/><Experience/><Skills/><Projects active={activeProject} setActive={setActiveProject}/><Notes openNote={openNote} setOpenNote={setOpenNote}/><Contact copy={copy} notify={notify}/></main>
+  <About/><Experience/><Skills/><Projects active={activeProject} setActive={setActiveProject}/><Notes openNote={openNote} setOpenNote={selectNote}/><Contact copy={copy} notify={notify}/></main>
   <footer className="site-foot wrap"><span>Nani Tulluri</span><a href="#home">Back to top ↑</a></footer>
   {palette&&<Palette openProject={setActiveProject} navigate={navigate} close={()=>setPalette(false)} copy={copy} openReader={setOpenNote}/>}<div role="status" className={toast?'toast':'sr-only'}>{toast}</div>
   </MotionConfig>
