@@ -158,6 +158,20 @@ try {
       }
     }
   }
+  await page.goto('http://localhost/?source=test#notes/jml');
+  await page.waitForSelector('.note-reader[open]');
+  assert.equal(await page.locator('#reader-title').textContent(), notes[0].title);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {value:undefined}));
+  await button('Copy note link').click();
+  assert.equal(await page.getByLabel('Study note URL').inputValue(), 'http://localhost/#notes/jml');
+  await page.locator('.review-questions summary').click();
+  assert.deepEqual(await page.locator('.review-questions li').allTextContents(), notes[0].questions);
+  await page.goto('http://localhost/?source=test#notes/sod');
+  await page.getByRole('heading',{name:notes[13].title}).waitFor();
+  await escape();
+  assert.equal(new URL(page.url()).hash, '#notes');
+  await button(/Browse all/).click();
+  await page.waitForSelector('.notes-row:nth-child(5):focus');
   assert.deepEqual(errors, []);
   console.log('Passed',notes.length,'study notes and',await cards.count(),'project dialogs.');
 } finally {
