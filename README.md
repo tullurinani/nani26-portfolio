@@ -42,6 +42,13 @@ After building, run `python -m http.server 8000` from the repository root and op
 
 This is a static portfolio hosted with GitHub Pages. It does not include a server-side admin system or a shared content database.
 
+## Testing visitor features
+
+- Open [the JML note](https://nani26.shop/#notes/jml) directly and close it to return to the notes section. Use **Copy note link** to share a note without query parameters. When adding notes, keep existing IDs and bookmarks aligned in `ui/notes-data.js` and `ui/NoteLinks.js`.
+- Use **Ctrl+K** or **Cmd+K** to find a project by technology. Try `Postman` to open the API lab, or `resume` to find the PDF.
+- **Download JSON** saves the finished simulator example locally. It sends no request to the task API. **Copy email draft** puts the visitor’s message on their clipboard. Neither contact action sends a message by itself.
+- On a desktop with WebGL 2, open the Network panel and reload the homepage. The Three.js files should first appear after **Play 3D**. Select **Stop 3D** to return to the static diagram. With reduced motion enabled, check that the portrait appears without a play control.
+
 ## Verification before publishing
 
 - Run `npm test` with Python 3 and Node.js 22.12 or newer. The tests resolve local links, check sitemap pages and exercise note search and the demo with simulated camera streams. No hardware or model downloads are required.
