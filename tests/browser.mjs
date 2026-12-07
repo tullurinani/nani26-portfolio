@@ -96,6 +96,31 @@ try {
   await page.waitForSelector('#brief:focus');
   await button('Close brief').click();
   await page.waitForSelector('.brief-toggle:focus');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {configurable:true, value:{
+      writeText: async text => { window.copiedText = text; }
+    }});
+  });
+  await button('Copy email draft').click();
+  await page.waitForFunction(() => window.copiedText?.includes('test@example.org'));
+  await menu.click();
+  await page.waitForSelector('#primary-nav a:focus');
+  await page.keyboard.press('Control+k');
+  await query.fill('resume');
+  assert.match(await page.locator('.results button').first().innerText(), /Download résumé/);
+  await escape();
+  assert.ok(await focused(menu));
+  await trigger.click();
+  await query.fill('Postman');
+  await query.press('Enter');
+  await page.waitForSelector('.prj-dialog[open]');
+  assert.equal(await page.locator('#architecture-name').textContent(), 'JSON API Lab');
+  await escape();
+  assert.ok(await focused(trigger));
+  await trigger.click();
+  await query.fill('Go to Contact');
+  await query.press('Enter');
+  await page.waitForSelector('#contact:focus');
   assert.deepEqual(errors, []);
   console.log('Passed',notes.length,'study notes and',await cards.count(),'project dialogs.');
 } finally {
