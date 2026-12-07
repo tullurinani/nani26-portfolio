@@ -1,3 +1,4 @@
+import {contactDraft} from './contact.js';
 import {parseNoteHash} from './NoteLinks.js';
 import {useModal} from './useModal';
 import {closePanel} from './panelMotion';
@@ -35,7 +36,7 @@ function Icon({name}){return <svg width="18" height="18" viewBox="0 0 24 24" fil
 function Socials(){return <div className="socials">{[['LinkedIn',profile.linkedin],['GitHub',profile.github],['Email','mailto:'+profile.email],['WhatsApp',profile.whatsapp]].map(([label,url])=><a key={label} href={url}>{label}<Icon name="external"/></a>)}</div>}
 
 function Contact({copy,notify}){
-  function draft(e){
+  async function draft(e){
     e.preventDefault();
     for (const field of ['name','message']) {
       const control = e.currentTarget.elements.namedItem(field);
@@ -45,9 +46,17 @@ function Contact({copy,notify}){
         return;
       }
     }
-    const values=new FormData(e.currentTarget);
-    const body=values.get('message').trim()+'\n\n'+values.get('name').trim()+'\n'+values.get('email');
-    window.location.href='mailto:'+profile.email+'?subject='+encodeURIComponent('Portfolio enquiry from '+values.get('name').trim())+'&body='+encodeURIComponent(body);
+    const {text, href} = contactDraft(profile.email, Object.fromEntries(new FormData(e.currentTarget)));
+    if (e.nativeEvent.submitter?.value === 'copy') {
+      try {
+        await navigator.clipboard.writeText(text);
+        notify('Draft copied. Paste it into your email app.');
+      } catch {
+        notify('Clipboard unavailable. Select the text in the form to copy it.');
+      }
+      return;
+    }
+    window.location.href=href;
     notify('Email draft requested. Send it from your email app.');
   }
   return <section className="section wrap" id="contact"><p className="eyeline">Contact</p><div className="contact-layout"><div><h2>Let’s connect.</h2><p className="bodytext">Have a question about my IAM labs or a role in identity security? I’d love to hear from you.</p><div className="dock">{[['Email',profile.email,'mailto:'+profile.email],['Phone',profile.phone,'tel:+917675851745']].map(([label,value,href])=><div key={label}><a href={href}>{value}</a><button aria-label={'Copy '+label} onClick={()=>copy(value)}><Icon name="copy"/></button></div>)}</div><Socials/></div>
@@ -56,7 +65,8 @@ function Contact({copy,notify}){
       <label>Email address<input name="email" type="email" autoComplete="email" maxLength={254} required/></label>
       <label>Message<textarea name="message" rows="3" maxLength={1600} required/></label>
       <button className="primary" type="submit">Open email draft <Icon name="arrow"/></button>
-      <small>Opens your email app with your message ready to send.</small>
+      <button className="secondary" type="submit" value="copy">Copy email draft</button>
+      <small>Open your email app or copy the draft. You choose when to send it.</small>
     </motion.form></div></section>
 }
 
