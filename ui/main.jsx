@@ -67,7 +67,7 @@ function Palette({close,openReader,openProject,copy,navigate}){
   const ref=useRef(null);
   const [query,setQuery]=useState('');
   useModal(ref, 'input');
-  const actions=[...sections.map(([label,id])=>({label:'Go to '+label,fn:()=>navigate(id)})),
+  const actions=[...sections.map(([label,id])=>({label:'Go to '+label,fn:()=>requestAnimationFrame(()=>navigate(id))})),
     {label:'Copy email',keywords:'e-mail mail address',fn:()=>copy(profile.email)},{label:'Copy phone',keywords:'mobile number',fn:()=>copy(profile.phone)},
     {label:'Download résumé PDF',keywords:'cv',fn:()=>{const a=document.createElement('a');a.href=profile.resume;a.download='Nani-Tulluri-Resume.pdf';a.click()}}];
   const term = query.trim();
@@ -143,7 +143,9 @@ function App(){
     document.addEventListener('click',intercept);
     return ()=>{document.removeEventListener('click',intercept);scroller?.destroy();scrollController.current=null;};
   },[reduced]);
-  useEffect(()=>{const handler=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(document.querySelector('dialog[open]:not(.palette)'))return;setMenu(false);setPalette(v=>!v)}if(e.key==='Escape' && menuButton.current?.getAttribute('aria-expanded')==='true'){setMenu(false);menuButton.current.focus()}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)},[]);
+  useEffect(()=>{const handler=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(e.repeat || e.isComposing || document.querySelector('dialog[open]:not(.palette)'))return;
+    if(primaryNav.current?.contains(document.activeElement))menuButton.current?.focus();
+    setMenu(false);setPalette(v=>!v)}if(e.key==='Escape' && menuButton.current?.getAttribute('aria-expanded')==='true'){setMenu(false);menuButton.current.focus()}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)},[]);
   useEffect(()=>{if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())},[]);
   function notify(message){setToast(message);clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(''),3400)}
   async function copy(value){try{await navigator.clipboard.writeText(value);notify('Copied '+value)}catch{notify('Copy unavailable. Select the contact text to copy it manually.')}}
