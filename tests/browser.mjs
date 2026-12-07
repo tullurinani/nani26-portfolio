@@ -172,6 +172,31 @@ try {
   assert.equal(new URL(page.url()).hash, '#notes');
   await button(/Browse all/).click();
   await page.waitForSelector('.notes-row:nth-child(5):focus');
+  assert.equal(await page.locator('.nt-play button').count(), 0);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'deviceMemory', {value:8});
+    window.WebGL2RenderingContext ||= class {};
+    const get = HTMLCanvasElement.prototype.getContext;
+    window.glAttempts = 0;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (type === 'webgl2') { window.glAttempts++; return null; }
+      return get.call(this, type, ...args);
+    };
+  });
+  const chunks = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/assets/build/') && path.endsWith('.js')) chunks.push(path);
+  });
+  await page.goto('http://localhost/');
+  await button('Play 3D').waitFor();
+  assert.equal(await page.evaluate(() => window.glAttempts), 0);
+  await button('Play 3D').click();
+  await page.getByText('3D unavailable').waitFor();
+  assert.equal(await page.evaluate(() => window.glAttempts), 1);
+  assert.deepEqual(chunks, ['/assets/build/portfolio.js']);
+  assert.ok(await page.locator('.nt-frame img').isVisible());
   assert.deepEqual(errors, []);
   console.log('Passed',notes.length,'study notes and',await cards.count(),'project dialogs.');
 } finally {
