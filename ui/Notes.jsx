@@ -58,6 +58,11 @@ function Reader({ note, close }) {
 
 export default function Notes({ openNote, setOpenNote }) {
   const search = useRef(null);
+  const firstExtra = useRef(null);
+  function toggleList() {
+    setExpanded(!expanded);
+    if (!expanded) requestAnimationFrame(() => firstExtra.current?.focus());
+  }
   function resetFilters() {
     setQuery('');
     setTag('');
@@ -90,15 +95,15 @@ export default function Notes({ openNote, setOpenNote }) {
       <p className="notes-result" role="status">{filtering ? results.length + " matching " + (results.length === 1 ? "note" : "notes") : visible.length + " of " + notes.length + " notes"}</p>
       {filtering && <button type="button" className="notes-clear" onClick={resetFilters}>Clear search and filters</button>}
       <div className="notes-list" id="note-results">
-        {visible.map(note => (
-          <button key={note.id} className="notes-row" type="button" onClick={() => setOpenNote(note.id)}>
+        {visible.map((note, index) => (
+          <button ref={index === 4 ? firstExtra : null} key={note.id} className="notes-row" type="button" onClick={() => setOpenNote(note.id)}>
             <div><span className="note-meta">{note.category}</span><strong>{note.title}</strong></div>
             <span className="note-time">{note.minutes} min read</span><span className="note-arrow" aria-hidden="true">↗</span>
           </button>
         ))}
       </div>
       {!results.length && <div className="notes-empty">Try another keyword or remove a topic.</div>}
-      {!filtering && <button className="notes-more" type="button" aria-expanded={expanded} aria-controls="note-results" onClick={() => setExpanded(!expanded)}>{expanded ? "Show fewer notes" : "Browse all " + notes.length + " notes"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>}
+      {!filtering && <button className="notes-more" type="button" aria-expanded={expanded} aria-controls="note-results" onClick={toggleList}>{expanded ? "Show fewer notes" : "Browse all " + notes.length + " notes"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>}
       {current && <Reader note={current} close={() => setOpenNote(null)}/>}
     </section>
   );
