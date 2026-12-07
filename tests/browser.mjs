@@ -137,6 +137,27 @@ try {
     await button('Reset simulation').click();
     assert.ok(await button('Reset simulation').isDisabled());
   }
+  await page.getByRole('button',{name:'Orbit',exact:true}).click();
+  for (const width of [320, 760, 1280]) {
+    await page.setViewportSize({width, height:720});
+    for (const category of await page.locator('.lab-categories button').all()) {
+      await category.click();
+      const labels = page.locator('.lab-orbit li');
+      const count = await labels.count();
+      assert.ok(count > 0);
+      for (let i = 0; i < count; i++) {
+        const fits = await labels.evaluateAll(items => {
+          const box = items[0].closest('.lab-orbit').getBoundingClientRect();
+          const rects = items.map(el => el.getBoundingClientRect());
+          return rects.every((a,i) => a.left >= box.left && a.right <= box.right &&
+            a.top >= box.top && a.bottom <= box.bottom && !rects.some((b,j) =>
+              i !== j && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top));
+        });
+        assert.ok(fits, width + 'px, ' + await category.innerText() + ', rotation ' + i);
+        await button('Rotate skill orbit right').click();
+      }
+    }
+  }
   assert.deepEqual(errors, []);
   console.log('Passed',notes.length,'study notes and',await cards.count(),'project dialogs.');
 } finally {
