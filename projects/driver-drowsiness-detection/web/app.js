@@ -161,6 +161,7 @@ async function startCamera() {
   if (startBtn.disabled || document.hidden) return;
   const current = ++session;
   stopBtn.disabled = false;
+  if (document.activeElement === startBtn) stopBtn.focus({preventScroll:true});
   startBtn.disabled = true;
   startBtn.textContent = "Starting…";
   setStatus("Preparing camera", "Loading the face landmark model and requesting camera permission.");
@@ -244,6 +245,7 @@ function stopCamera() {
   cameraState.textContent = "CAMERA STOPPED";
   startBtn.disabled = false;
   startBtn.textContent = "Start camera demo";
+  if (document.activeElement === stopBtn && !document.hidden) startBtn.focus({preventScroll:true});
   stopBtn.disabled = true;
   resetClosure();
   setStatus("Camera stopped", "Your camera has been switched off. Start again when you are ready.");

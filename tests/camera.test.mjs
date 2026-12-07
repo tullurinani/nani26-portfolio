@@ -8,7 +8,7 @@ function fixture() {
   const elements = {};
   const handlers = {};
   const element = id => elements[id] ||= {
-    style:{}, classList:{toggle(){}}, pause(){}, async play(){}, currentTime:0, readyState:2,
+    focus(){document.activeElement = this;}, style:{}, classList:{toggle(){}}, pause(){}, async play(){}, currentTime:0, readyState:2,
     addEventListener(type, fn) { handlers[id + type] = fn; }
   };
   const track = {stopped:false, stop(){this.stopped=true;}, addEventListener(){}};
@@ -68,4 +68,22 @@ test('continuous advancing frames trigger only one alert per episode', async () 
     f.frame(now);
   }
   assert.equal(f.element('#alertCount').textContent,'1');
+});
+
+test('focus follows enabled camera controls without stealing it from sound settings', async () => {
+  const f = fixture();
+  const start = f.element('#startBtn');
+  const stop = f.element('#stopBtn');
+  start.focus();
+  await f.start();
+  assert.equal(f.document.activeElement, stop);
+  f.stop();
+  assert.equal(f.document.activeElement, start);
+  f.mediaDevices.getUserMedia = async () => { throw new Error('blocked'); };
+  await f.start();
+  assert.equal(f.document.activeElement, start);
+  const sound = f.element('#soundEnabled');
+  sound.focus();
+  f.stop();
+  assert.equal(f.document.activeElement, sound);
 });
