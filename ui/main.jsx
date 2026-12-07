@@ -59,15 +59,19 @@ function Contact({copy,notify}){
     </motion.form></div></section>
 }
 
+function normalizeSearch(value) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+}
+
 function Palette({close,openReader,copy,navigate}){
   const ref=useRef(null);
   const [query,setQuery]=useState('');
   useModal(ref, 'input');
   const actions=[...sections.map(([label,id])=>({label:'Go to '+label,fn:()=>navigate(id)})),
-    {label:'Copy email',fn:()=>copy(profile.email)},{label:'Copy phone',fn:()=>copy(profile.phone)},
-    {label:'Download résumé PDF',fn:()=>{const a=document.createElement('a');a.href=profile.resume;a.download='Nani-Tulluri-Resume.pdf';a.click()}}];
+    {label:'Copy email',keywords:'e-mail mail address',fn:()=>copy(profile.email)},{label:'Copy phone',keywords:'mobile number',fn:()=>copy(profile.phone)},
+    {label:'Download résumé PDF',keywords:'cv',fn:()=>{const a=document.createElement('a');a.href=profile.resume;a.download='Nani-Tulluri-Resume.pdf';a.click()}}];
   const term = query.trim();
-  const results=[...actions.filter(a=>a.label.toLowerCase().includes(term.toLowerCase())),...(term?searchNotes(term):notes).map(n=>({label:n.title,fn:()=>openReader(n.id),note:true}))];
+  const results=[...actions.filter(a=>normalizeSearch(a.label+' '+(a.keywords || '')).includes(normalizeSearch(term))),...(term?searchNotes(term):notes).map(n=>({label:n.title,fn:()=>openReader(n.id),note:true}))];
   function run(item){ref.current.close();close();item.fn()}
   const dismiss=()=>closePanel(ref.current,close);
   return <dialog className="palette" ref={ref} aria-labelledby="palette-title" onCancel={e=>{e.preventDefault();dismiss()}} onClick={e=>{if(e.target===ref.current)dismiss()}}><div data-lenis-prevent><header><h2 id="palette-title">Command palette</h2><button onClick={dismiss}>Close</button></header><label className="cmd-input"><Icon name="search"/><input autoFocus placeholder="Search sections, notes or actions…" aria-label="Search commands" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.nativeEvent.isComposing)return;
