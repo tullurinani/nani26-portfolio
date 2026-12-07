@@ -143,6 +143,7 @@ function canRenderPortfolio3D() {
 export default function HeroArt({light = false}) {
   const root = useRef();
   const input = useRef({x:0, y:0, scroll:0});
+  const [playing, setPlaying] = useState(false);
   const [visible, setVisible] = useState(false);
   const [allowed, setAllowed] = useState(false);
   const [Renderer, setRenderer] = useState(null);
@@ -150,7 +151,17 @@ export default function HeroArt({light = false}) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const media = matchMedia("(min-width: 860px) and (prefers-reduced-motion: no-preference)");
-    const update = () => setAllowed(media.matches && !(navigator.deviceMemory && navigator.deviceMemory < 4) && !navigator.connection?.saveData && canRenderPortfolio3D());
+    const update = () => {
+      const eligible = media.matches && !(navigator.deviceMemory && navigator.deviceMemory < 4)
+        && !navigator.connection?.saveData && Boolean(window.WebGL2RenderingContext && window.IntersectionObserver);
+      setAllowed(eligible);
+      if (!eligible) {
+        setPlaying(false);
+        setReady(false);
+        tilt(0,0);
+      }
+    };
+    navigator.connection?.addEventListener?.('change', update);
     update();
     media.addEventListener("change",update);
     const el = root.current;
@@ -169,6 +180,7 @@ export default function HeroArt({light = false}) {
     window.addEventListener("scroll",scroll,{passive:true});
     document.addEventListener("visibilitychange",sync);
     return () => {
+      navigator.connection?.removeEventListener?.('change', update);
       watcher?.disconnect();
       window.removeEventListener("scroll",scroll);
       document.removeEventListener("visibilitychange",sync);
@@ -176,25 +188,34 @@ export default function HeroArt({light = false}) {
     };
   }, []);
   useEffect(() => {
-    if (!allowed || !visible || Renderer || failed) return;
+    if (!playing || !allowed || !visible || Renderer || failed) return;
     let mounted = true;
     loadRenderer().then(view => { if(mounted) setRenderer(() => view); }).catch(() => { if(mounted) setFailed(true); });
     return () => { mounted=false; };
-  }, [allowed,visible,Renderer,failed]);
+  }, [playing,allowed,visible,Renderer,failed]);
   function tilt(x,y) {
     input.current.x=x; input.current.y=y;
     root.current.style.setProperty("--nt-rx",(-y*4)+"deg");
     root.current.style.setProperty("--nt-ry",(x*5)+"deg");
   }
-  const active = allowed && Renderer && !failed;
-  return <div ref={root} className={"nt-art" + (light ? " nt-art-light" : "")} role="img" aria-label="Nani Tulluri surrounded by an identity access network connecting identity, account, entitlement and application nodes."
+  const active = playing && allowed && Renderer && !failed;
+  return <div ref={root} className={"nt-art" + (light ? " nt-art-light" : "")}
     onPointerMove={event => {
-      if (!allowed || event.pointerType==="touch") return;
+      if (!active || event.pointerType==="touch") return;
       const box=root.current.getBoundingClientRect();
       tilt((event.clientX-box.left)/box.width*2-1,(event.clientY-box.top)/box.height*2-1);
     }} onPointerLeave={() => tilt(0,0)}>
+    {allowed && <div className="nt-play">
+      {!failed && <button type="button" onClick={() => {
+        if (!playing && !canRenderPortfolio3D()) return setFailed(true);
+        setReady(false);
+        tilt(0,0);
+        setPlaying(!playing);
+      }}>{playing ? 'Stop 3D' : 'Play 3D'}</button>}
+      <span role="status">{failed ? '3D unavailable' : playing && !ready ? 'Loading…' : ''}</span>
+    </div>}
     <div className="nt-aura"/><div className="nt-grid"/>
-    <div className="nt-board">
+    <div className="nt-board" role="img" aria-label="Nani Tulluri surrounded by an identity access network connecting identity, account, entitlement and application nodes.">
       <div className="nt-scope"/><div className="nt-scope-inner"/>
       {(!active || !ready) && <Blueprint/>}
       {active && <div className="nt-canvas" aria-hidden="true"><Renderer input={input} visible={visible} light={light} onReady={() => setReady(true)} onFailure={() => setFailed(true)}/></div>}

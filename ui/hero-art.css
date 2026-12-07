@@ -108,3 +108,7 @@
 @media (prefers-reduced-motion: reduce) {
   .nt-id, .nt-flag { transform: none; transition: none; }
 }
+
+.nt-play { position:absolute; right:0; bottom:0; z-index:4; display:grid; justify-items:end; font-size:.85rem; }
+.nt-play button { min-height:44px; padding:.5rem 1rem; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:2rem; }
+.nt-play span:not(:empty) { background:var(--bg); padding:.25rem; color:var(--muted); }
