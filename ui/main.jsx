@@ -63,7 +63,7 @@ function normalizeSearch(value) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
 
-function Palette({close,openReader,copy,navigate}){
+function Palette({close,openReader,openProject,copy,navigate}){
   const ref=useRef(null);
   const [query,setQuery]=useState('');
   useModal(ref, 'input');
@@ -71,16 +71,20 @@ function Palette({close,openReader,copy,navigate}){
     {label:'Copy email',keywords:'e-mail mail address',fn:()=>copy(profile.email)},{label:'Copy phone',keywords:'mobile number',fn:()=>copy(profile.phone)},
     {label:'Download résumé PDF',keywords:'cv',fn:()=>{const a=document.createElement('a');a.href=profile.resume;a.download='Nani-Tulluri-Resume.pdf';a.click()}}];
   const term = query.trim();
-  const results=[...actions.filter(a=>normalizeSearch(a.label+' '+(a.keywords || '')).includes(normalizeSearch(term))),...(term?searchNotes(term):notes).map(n=>({label:n.title,fn:()=>openReader(n.id),note:true}))];
+  const projectMatches = projects.filter(project => {
+    const index = normalizeSearch([project.name,project.label,...project.tools].join(' '));
+    return term && normalizeSearch(term).split(/\s+/).every(word => index.includes(word));
+  }).map(project => ({label:project.name,project:true,fn:()=>openProject(project)}));
+  const results=[...actions.filter(a=>normalizeSearch(a.label+' '+(a.keywords || '')).includes(normalizeSearch(term))),...projectMatches,...(term?searchNotes(term):notes).map(n=>({label:n.title,fn:()=>openReader(n.id),note:true}))];
   function run(item){ref.current.close();close();item.fn()}
   const dismiss=()=>closePanel(ref.current,close);
-  return <dialog className="palette" ref={ref} aria-labelledby="palette-title" onCancel={e=>{e.preventDefault();dismiss()}} onClick={e=>{if(e.target===ref.current)dismiss()}}><div data-lenis-prevent><header><h2 id="palette-title">Command palette</h2><button onClick={dismiss}>Close</button></header><label className="cmd-input"><Icon name="search"/><input autoFocus placeholder="Search sections, notes or actions…" aria-label="Search commands" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.nativeEvent.isComposing)return;
+  return <dialog className="palette" ref={ref} aria-labelledby="palette-title" onCancel={e=>{e.preventDefault();dismiss()}} onClick={e=>{if(e.target===ref.current)dismiss()}}><div data-lenis-prevent><header><h2 id="palette-title">Command palette</h2><button onClick={dismiss}>Close</button></header><label className="cmd-input"><Icon name="search"/><input autoFocus placeholder="Search projects, notes or actions…" aria-label="Search commands" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.nativeEvent.isComposing)return;
     if(e.key==='Enter'&&results[0]){e.preventDefault();run(results[0]);}
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
       e.preventDefault();
       ref.current.querySelector(e.key==='ArrowDown'?'.results button':'.results button:last-child')?.focus();
     }}}/></label><span className="sr-only" role="status">{results.length} results. Use the arrow keys to browse.</span><div className="results" onKeyDown={e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const row=e.target.closest('button');const next=e.key==='ArrowDown'?row?.nextElementSibling:row?.previousElementSibling;
-    (next || ref.current.querySelector('input'))?.focus()}}>{results.map(item=><button key={item.label} onClick={()=>run(item)}><span>{item.label}</span><small>{item.note?'Note':'Action'}</small></button>)}{!results.length&&<p>No matches. Try “JDBC” or “email”.</p>}</div></div></dialog>
+    (next || ref.current.querySelector('input'))?.focus()}}>{results.map(item=><button key={item.label} onClick={()=>run(item)}><span>{item.label}</span><small>{item.note?'Note':item.project?'Project':'Action'}</small></button>)}{!results.length&&<p>No matches. Try “JDBC” or “email”.</p>}</div></div></dialog>
 }
 
 function ScrollNetwork(){
@@ -96,6 +100,7 @@ function ScrollNetwork(){
 
 function App(){
   const [light,setLight]=useState(() => document.documentElement.dataset.theme !== 'dark');
+  const [activeProject,setActiveProject] = useState(null);
   const [brief,setBrief]=useState(false),[menu,setMenu]=useState(false),[palette,setPalette]=useState(false),[openNote,setOpenNote]=useState(null),[toast,setToast]=useState('');
   const timer=useRef(), scrollController=useRef(null), reduced=useReducedMotion();
   const menuButton = useRef(null);
@@ -169,9 +174,9 @@ function App(){
       <div className="hero-actions"><a className="primary" href="#projects">Explore my work <Icon name="arrow"/></a><a className="secondary" href={profile.resume} download="Nani-Tulluri-Resume.pdf">Download résumé <Icon name="arrow"/></a></div><Socials/>
     </motion.div><HeroArt light={light}/>
   </div><div className="hero-meta wrap"><div><Icon name="pin"/><span>Based in<strong>Hyderabad, India</strong></span></div><div><Icon name="shield"/><span>Core tools<strong>Java, SQL &amp; JDBC</strong></span></div><div><Icon name="layers"/><span>Education<strong>B.Tech, Data Science · 2026</strong><small>Malla Reddy Engineering College</small></span></div></div></section>
-  <About/><Experience/><Skills/><Projects/><Notes openNote={openNote} setOpenNote={setOpenNote}/><Contact copy={copy} notify={notify}/></main>
+  <About/><Experience/><Skills/><Projects active={activeProject} setActive={setActiveProject}/><Notes openNote={openNote} setOpenNote={setOpenNote}/><Contact copy={copy} notify={notify}/></main>
   <footer className="site-foot wrap"><span>Nani Tulluri</span><a href="#home">Back to top ↑</a></footer>
-  {palette&&<Palette navigate={navigate} close={()=>setPalette(false)} copy={copy} openReader={setOpenNote}/>}<div role="status" className={toast?'toast':'sr-only'}>{toast}</div>
+  {palette&&<Palette openProject={setActiveProject} navigate={navigate} close={()=>setPalette(false)} copy={copy} openReader={setOpenNote}/>}<div role="status" className={toast?'toast':'sr-only'}>{toast}</div>
   </MotionConfig>
 }
 createRoot(document.getElementById('root')).render(<App/>);

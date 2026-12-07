@@ -117,8 +117,7 @@ function Card({ project, open }) {
   </article>;
 }
 
-export default function Projects() {
-  const [active, setActive] = useState(null);
+export default function Projects({active, setActive}) {
   return <section id="projects" className="section wrap" aria-labelledby="projects-heading">
     <div className="prj-heading"><h2 id="projects-heading">Selected projects</h2></div>
     <div className="prj-grid">{projects.map(project => <Card key={project.name} project={project} open={() => setActive(project)} />)}</div>
