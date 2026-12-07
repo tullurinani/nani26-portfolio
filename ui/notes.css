@@ -55,3 +55,5 @@
 .review-questions summary { padding:1rem 0; font-weight:600; cursor:pointer; }
 .review-questions ol { margin:0; padding-left:1.4rem; }
 .review-questions li { margin-bottom:.75rem; line-height:1.6; }
+.note-share { padding-left:0; padding-right:0; }
+.note-share input { width:100%; min-width:0; padding:.65rem; background:var(--panel); color:var(--ink); border:1px solid var(--line); }

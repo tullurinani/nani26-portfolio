@@ -1,3 +1,4 @@
+import {noteHash} from './NoteLinks.js';
 import {useModal} from './useModal';
 import {closePanel} from './panelMotion';
 import React, { useMemo, useRef, useState } from "react";
@@ -11,6 +12,20 @@ function Reader({ note, close }) {
   useModal(ref);
   const sample = useRef(null);
   const [feedback, setFeedback] = useState('');
+  const [manualLink, setManualLink] = useState('');
+  const [linkStatus, setLinkStatus] = useState('');
+  async function copyLink() {
+    const url = new URL(location.pathname, location.origin);
+    url.hash = noteHash(note.id);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setManualLink('');
+      setLinkStatus('Note link copied.');
+    } catch {
+      setManualLink(url.href);
+      setLinkStatus('Select and copy the link below.');
+    }
+  }
   async function copyExample() {
     try {
       await navigator.clipboard.writeText(note.snippet);
@@ -43,6 +58,11 @@ function Reader({ note, close }) {
         <div className="note-meta">{note.category} <span>·</span> {note.minutes} min read</div>
         <h2 id="reader-title">{note.title}</h2>
         <p className="reader-intro">{note.excerpt}</p>
+        <div className="sample-tools note-share">
+          <button type="button" onClick={copyLink}>Copy note link</button>
+          <span role="status">{linkStatus}</span>
+          {manualLink && <input aria-label="Study note URL" readOnly value={manualLink} onFocus={event => event.target.select()}/>}
+        </div>
         <div className="reader-tags">{note.tags.map(tag => <span key={tag}>#{tag}</span>)}</div>
         {note.paragraphs.map(text => <p key={text}>{text}</p>)}
         <figure><figcaption>{note.format}</figcaption><pre><code ref={sample}>{note.snippet}</code></pre>
