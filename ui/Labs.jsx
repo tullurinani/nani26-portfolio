@@ -103,28 +103,38 @@ export function Skills() {
     window.matchMedia('(max-width: 620px), (prefers-reduced-motion: reduce)').matches
   );
   const [category, setCategory] = useState(0);
-  const [angle, setAngle] = useState(0);
+  const [offset, setOffset] = useState(0);
   const drag = useRef(null);
   const [, tags] = groups[category];
-  function rotate(delta) {setAngle(previous => previous + delta);}
+  function rotate(delta) { setOffset(previous => (previous + delta + tags.length) % tags.length); }
+  function dragOrbit(event) {
+    if (drag.current === null) return;
+    const distance = event.clientX - drag.current;
+    if (Math.abs(distance) < 36) return;
+    rotate(Math.sign(distance));
+    drag.current = event.clientX;
+  }
   return <section id="skills" className="section wrap lab-section" aria-labelledby="skills-heading">
     <Heading><span id="skills-heading">My technical toolkit.</span></Heading>
     <div className="lab-skill-box">
       <div className="lab-console-head"><h3>Skill explorer</h3><div className="lab-segment" role="group" aria-label="Skill view">{['Orbit','List'].map((name,i) => <button key={name} type="button" aria-pressed={list===Boolean(i)} onClick={()=>setList(Boolean(i))}>{name}</button>)}</div></div>
       {list ? <div className="lab-skill-list">{groups.map(([name, items]) => <article key={name}><h4>{name}</h4><ul className="lab-tags">{items.map(item => <li key={item}>{item}</li>)}</ul></article>)}</div> :
-        <div className="lab-skill-layout"><div className="lab-categories" role="group" aria-label="Skill categories">{groups.map(([name],i) => <button key={name} type="button" aria-pressed={category===i} onClick={()=>{setCategory(i);setAngle(0);}}>{name}<span aria-hidden="true">↗</span></button>)}</div>
+        <div className="lab-skill-layout"><div className="lab-categories" role="group" aria-label="Skill categories">{groups.map(([name],i) => <button key={name} type="button" aria-pressed={category===i} onClick={()=>{setCategory(i);setOffset(0);}}>{name}<span aria-hidden="true">↗</span></button>)}</div>
           <div className="lab-orbit-panel">
-            <div className="lab-orbit" aria-label={groups[category][0]+' skill orbit'} onPointerDown={e=>{drag.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{if(drag.current===null)return;rotate((e.clientX-drag.current)*.009);drag.current=e.clientX;}} onLostPointerCapture={()=>{drag.current=null;}}>
+            <div className="lab-orbit" aria-label={groups[category][0]+' skill orbit'} onPointerDown={e=>{drag.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={dragOrbit} onLostPointerCapture={()=>{drag.current=null;}}>
               <div className="lab-ring one"/><div className="lab-ring two"/><div className="lab-ring three"/><div className="lab-orbit-core" aria-hidden="true"/>
               <ul>{tags.map((tag,i)=>{
-                const theta=angle+(i/tags.length)*Math.PI*2;
-                const depth=Math.sin(theta);
-                const x=Math.cos(theta)*32;
-                const y=depth*22+Math.cos(theta)*11;
-                return <li key={tag} style={{left:(50+x)+'%',top:(50+y)+'%',zIndex:depth>.15?4:2,transform:'translate(-50%,-50%) scale('+(1+depth*.12)+')'}}>{tag}</li>;
+                const slot = (i + offset) % tags.length;
+                // One centered label and two mirrored columns leave room for wrapped names.
+                const rows = (tags.length - 1) / 2;
+                const right = slot <= rows;
+                const row = right ? slot : tags.length - slot;
+                const x = slot === 0 ? 50 : right ? 80 : 20;
+                const y = slot === 0 ? 11 : 33 + (row - 1) * 52 / (rows - 1);
+                return <li key={tag} style={{left:x+'%',top:y+'%',transform:'translate(-50%,-50%)'}}>{tag}</li>;
               })}</ul>
             </div>
-            <div className="lab-orbit-buttons"><button type="button" aria-label="Rotate skill orbit left" onClick={()=>rotate(-Math.PI/6)}>←</button><span>Rotate orbit</span><button type="button" aria-label="Rotate skill orbit right" onClick={()=>rotate(Math.PI/6)}>→</button></div>
+            <div className="lab-orbit-buttons"><button type="button" aria-label="Rotate skill orbit left" onClick={()=>rotate(-1)}>←</button><span>Rotate orbit</span><button type="button" aria-label="Rotate skill orbit right" onClick={()=>rotate(1)}>→</button></div>
           </div>
         </div>}
     </div>
