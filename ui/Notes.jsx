@@ -51,6 +51,10 @@ function Reader({ note, close }) {
             <span role="status">{feedback}</span>
           </div>
         </figure>
+        <details className="review-questions">
+          <summary>Practice questions ({note.questions.length})</summary>
+          <ol>{note.questions.map(question => <li key={question}>{question}</li>)}</ol>
+        </details>
       </article>
     </dialog>
   );
