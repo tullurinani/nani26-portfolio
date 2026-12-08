@@ -11,7 +11,7 @@ function fixture() {
     focus(){document.activeElement = this;}, style:{}, classList:{toggle(){}}, pause(){}, async play(){}, currentTime:0, readyState:2,
     addEventListener(type, fn) { handlers[id + type] = fn; }
   };
-  const track = {stopped:false, stop(){this.stopped=true;}, addEventListener(){}};
+  const track = {stopped:false, stop(){this.stopped=true;}, addEventListener(type, fn){handlers[type]=fn;}};
   const stream = {getTracks:()=>[track], getVideoTracks:()=>[track]};
   const mediaDevices = {getUserMedia:async()=>stream};
   const document = {querySelector:element, addEventListener(type, fn){handlers[type]=fn;}};
@@ -115,4 +115,28 @@ test('unchanged frames do not rewrite the camera overlay or timer', async () => 
   f.element('#video').currentTime = 0.2;
   f.frame(200);
   assert.equal(f.element('#statusTitle').textContent,'Face not detected');
+});
+
+test('muted camera interrupts timing and stale track events cannot stop a restart', async () => {
+  const f = fixture();
+  await f.start();
+  const oldEnd = f.handlers.ended;
+  f.frame(100);
+  f.track.muted = true;
+  f.handlers.mute();
+  for (let now=200; now<=2400; now+=100) {
+    f.element('#video').currentTime = now / 1000;
+    f.frame(now);
+  }
+  assert.equal(f.element('#statusTitle').textContent,'Camera paused');
+  assert.equal(f.element('#alertCount').textContent,'0');
+  f.track.muted = false;
+  f.frame(2500);
+  assert.equal(f.element('#statusTitle').textContent,'Eyes appear closed');
+  f.stop();
+  await f.start();
+  oldEnd();
+  assert.equal(f.element('#cameraLabel').textContent,'Camera on');
+  f.handlers.ended();
+  assert.equal(f.element('#statusTitle').textContent,'Camera disconnected');
 });

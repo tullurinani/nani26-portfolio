@@ -113,7 +113,7 @@ function processFrame(now) {
     lastFrameAt = 0;
     setStatus("Waiting for video", "The camera feed paused. Check your camera connection.");
   }
-  if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+  if (!stream?.getVideoTracks()[0]?.muted && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
       video.currentTime !== lastVideoTime && now - lastFrameAt >= DETECTION_INTERVAL_MS) {
     lastVideoTime = video.currentTime;
     lastFrameAt = now;
@@ -192,7 +192,14 @@ async function startCamera() {
       return;
     }
     stream = requested;
-    stream.getVideoTracks()[0].addEventListener("ended", () => {
+    const track = stream.getVideoTracks()[0];
+    track.addEventListener("mute", () => {
+      if (current !== session) return;
+      resetClosure();
+      lastFrameAt = 0;
+      setStatus("Camera paused", "Waiting for the camera to resume. You can stop the demo at any time.");
+    });
+    track.addEventListener("ended", () => {
       if (current !== session) return;
       stopCamera();
       setStatus("Camera disconnected", "Reconnect your camera and start the demo again.");
