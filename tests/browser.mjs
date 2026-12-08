@@ -32,6 +32,21 @@ try {
     await page.keyboard.press('Escape');
     await page.locator('dialog[open]').waitFor({state:'detached'});
   };
+  const fallback = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:568}});
+  try {
+    await fallback.route('**/*', route => route.request().url() === 'http://localhost/'
+      ? route.fulfill({path:resolve(root,'index.html')}) : route.abort());
+    await fallback.goto('http://localhost/');
+    const links = await fallback.locator('nav a').evaluateAll(items => items.map(a => a.href));
+    const cards = await page.locator('.prj-actions').evaluateAll(items => items.map(item =>
+      [...item.querySelectorAll('a')].map(a => a.href)));
+    assert.equal(links.length, cards.length);
+    for (const targets of cards) assert.ok(targets.some(url => links.includes(url)), targets.join(', '));
+    assert.equal(await fallback.locator('a[download]').getAttribute('href'), 'assets/Nani-Tulluri-Resume.pdf');
+    assert.ok(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally {
+    await fallback.close();
+  }
   await button(/Browse all/).click();
   const rows = page.locator('.notes-row');
   assert.equal(await rows.count(), notes.length);
