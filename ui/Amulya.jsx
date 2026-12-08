@@ -79,11 +79,10 @@ function Surprise({close}) {
   const yes = answer === 'yes';
   const no = answer === 'no';
   const checkingDate = answer === 'date';
-  const [date, setDate] = useState('');
   const [wrongDate, setWrongDate] = useState(false);
   function verifyDate(event) {
     event.preventDefault();
-    if (date === '2023-01-26') setAnswer('yes');
+    if (new FormData(event.currentTarget).get('proposalDate') === '2023-01-26') setAnswer('yes');
     else setWrongDate(true);
   }
   useModal(dialog, '[data-dismiss]');
@@ -106,9 +105,9 @@ function Surprise({close}) {
       <div className="love-divider" aria-hidden="true">✧</div>
       {checkingDate && <form className="love-date love-options" onSubmit={verifyDate}>
         <label htmlFor="love-date">Our proposal date</label>
-        <input id="love-date" type="date" required autoFocus value={date}
+        <input id="love-date" type="date" name="proposalDate" required autoFocus
           aria-invalid={wrongDate || undefined} aria-describedby={wrongDate ? 'love-date-error' : undefined}
-          onChange={event => { setDate(event.target.value); setWrongDate(false); }}/>
+          onInput={() => setWrongDate(false)}/>
         {wrongDate && <p id="love-date-error" role="alert">Don’t dare to see if you’re not Amulya.</p>}
         <button type="submit">Verify date</button>
         <button type="button" data-dismiss="" onClick={close}>Cancel</button>
