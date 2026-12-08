@@ -22,6 +22,57 @@ function Hearts() {
   </div>;
 }
 
+const memories = [
+  3329, 3335, 3330, 3334, 3326, 3331, 'clip', 3333, 3343, 3332,
+  3338, 3341, 3327, 3339, 3336, 3342, 3328, 3340, 3344
+];
+
+function FallingMemories() {
+  const [falling, setFalling] = useState(false);
+  useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let timer;
+    let endTimer;
+    function start() {
+      clearTimeout(timer);
+      clearTimeout(endTimer);
+      if (motion.matches) setFalling(false);
+      else timer = window.setTimeout(() => {
+        setFalling(true);
+        endTimer = window.setTimeout(() => setFalling(false), 16000);
+      }, 750);
+    }
+    start();
+    motion.addEventListener('change', start);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(endTimer);
+      motion.removeEventListener('change', start);
+    };
+  }, []);
+  if (!falling) return null;
+
+  return <div className="love-memories" aria-hidden="true">
+    {memories.map((memory, index) => {
+      const lane = (index * 3) % 5;
+      const side = index % 2 ? 'right' : 'left';
+      return <div key={memory} className="love-memory" style={{
+        [side]: (3 + lane * 6) + '%',
+        '--tilt': (side === 'left' ? -1 : 1) * (7 + lane * 3) + 'deg',
+        '--drift': (side === 'left' ? 1 : -1) * (12 + lane * 4) + 'px',
+        animationDelay: index * .43 + 's',
+        animationDuration: 5.8 + (index % 4) * .55 + 's'
+      }}>
+        {memory === 'clip' ? (
+          <video src="./assets/img/memories/clip.mp4" autoPlay playsInline muted loop preload="metadata"/>
+        ) : (
+          <img src={'./assets/img/memories/' + memory + '.webp'} alt="" decoding="async"/>
+        )}
+      </div>;
+    })}
+  </div>;
+}
+
 function Surprise({close}) {
   const dialog = useRef(null);
   const [answer, setAnswer] = useState(null);
@@ -37,7 +88,7 @@ function Surprise({close}) {
   return <dialog ref={dialog} className="love-dialog" aria-labelledby="love-title"
     onCancel={event => { event.preventDefault(); close(); }}
     onClick={event => { if (event.target === dialog.current) close(); }}>
-    {yes && <Hearts/>}
+    {yes && <><Hearts/><FallingMemories/></>}
     <div className="love-card" data-celebrating={yes || undefined}>
       <div className="love-corners" aria-hidden="true"><span>✧</span><span>✧</span><span>✧</span><span>✧</span></div>
       <div className="love-symbol" key={String(yes)} aria-hidden="true">
