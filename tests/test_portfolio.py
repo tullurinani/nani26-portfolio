@@ -1,3 +1,4 @@
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import re
@@ -17,6 +18,27 @@ class PortfolioSmokeTests(unittest.TestCase):
             self.assertTrue((path / "index.html" if path.is_dir() else path).is_file(), target)
         self.assertIn('rel="canonical"', home)
         self.assertIn('name="description"', home)
+
+    def test_release_assets(self):
+        home = (ROOT / 'index.html').read_text(encoding='utf-8')
+        build = ROOT / 'assets/build'
+        for name in ('portfolio.js', 'main.css'):
+            digest = sha256((build / name).read_bytes()).hexdigest()[:12]
+            self.assertIn(f'assets/build/{name}?v={digest}"', home)
+        pending = [build / 'portfolio.js']
+        visited = set()
+        while pending:
+            path = pending.pop()
+            if path in visited:
+                continue
+            visited.add(path)
+            source = path.read_text(encoding='utf-8')
+            for item in re.findall(r"""(?:from\s*|import\s*\(?\s*)["']\./([^"']+\.js)["']""", source):
+                dependency = path.parent / item
+                self.assertTrue(dependency.is_file(), f'{path.name} needs {item}')
+                self.assertNotEqual(dependency.name, 'portfolio.js', 'Chunk imports the app entry again')
+                pending.append(dependency)
+        self.assertGreater(len(visited), 1, 'Expected a split production bundle')
 
     def test_complete_library(self):
         text = (ROOT / "ui/notes-data.js").read_text()
