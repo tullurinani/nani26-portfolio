@@ -98,12 +98,14 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.love-card h2 em {
+.love-emojis {
   display: block;
-  margin-top: .12em;
-  font-size: 1.35em;
-  color: #ffc2d4;
-  text-shadow: 0 3px 20px #ff89b06b;
+  margin-top: .28em;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.12em;
+  line-height: 1.2;
+  letter-spacing: .06em;
+  filter: drop-shadow(0 3px 12px #ff89b05e);
 }
 .love-divider {
   display: flex;

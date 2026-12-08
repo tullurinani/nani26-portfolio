@@ -33,7 +33,7 @@ try {
     await page.locator('dialog[open]').waitFor({state:'detached'});
   };
   const surprise = button('Are U Amulya?');
-  const love = page.getByRole('dialog',{name:'I love you Amulya'});
+  const love = page.getByRole('dialog',{name:'I Love youuu!🫠❤️'});
   await surprise.click();
   await page.getByRole('button',{name:'No',exact:true}).click();
   assert.equal(await page.locator('dialog[open]').count(), 0);
@@ -41,6 +41,7 @@ try {
   await surprise.click();
   await button('Yes').click();
   await love.waitFor();
+  assert.equal(await love.locator("h2").textContent(), "I Love youuu!🫠❤️");
   assert.equal(await love.locator('.love-rain i').first().evaluate(el => el.getAnimations().length), 0);
   await escape();
   await page.emulateMedia({reducedMotion:'no-preference'});

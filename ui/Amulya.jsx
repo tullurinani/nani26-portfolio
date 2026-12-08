@@ -34,7 +34,7 @@ function Surprise({close}) {
       <div className="love-symbol" key={String(yes)} aria-hidden="true">
         <span className="love-sparkle">✦</span><Heart/><span className="love-sparkle">✦</span>
       </div>
-      <h2 id="love-title" aria-live="polite">{yes ? <>I love you <em>Amulya</em></> : 'Are U Amulya?'}</h2>
+      <h2 id="love-title" aria-live="polite" aria-label={yes ? "I Love youuu!🫠❤️" : undefined}>{yes ? <>I Love youuu!<span className="love-emojis">🫠❤️</span></> : 'Are U Amulya?'}</h2>
       <div className="love-divider" aria-hidden="true">✧</div>
       <div className="love-options">
         {yes ? <button type="button" key="close" autoFocus onClick={close}>Close</button> : <>
