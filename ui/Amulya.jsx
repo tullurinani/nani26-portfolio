@@ -108,7 +108,7 @@ function Surprise({close}) {
         <input id="love-date" type="date" name="proposalDate" required autoFocus
           aria-invalid={wrongDate || undefined} aria-describedby={wrongDate ? 'love-date-error' : undefined}
           onInput={() => setWrongDate(false)}/>
-        {wrongDate && <p id="love-date-error" role="alert">Don’t dare to see if you’re not Amulya.</p>}
+        {wrongDate && <p id="love-date-error" role="alert">Only Amulya knows this one. Try again 💕</p>}
         <button type="submit">Verify date</button>
         <button type="button" data-dismiss="" onClick={close}>Cancel</button>
       </form>}

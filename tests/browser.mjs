@@ -47,7 +47,7 @@ try {
   assert.equal(await page.locator('.love-memory, .love-rain').count(), 0);
   await proposalDate.fill('2023-01-25');
   await button('Verify date').click();
-  await page.getByRole('alert').getByText('Don’t dare to see if you’re not Amulya.').waitFor();
+  await page.getByRole('alert').getByText('Only Amulya knows this one. Try again 💕').waitFor();
   assert.equal(await love.count(), 0);
   await proposalDate.fill('2023-01-26');
   await button('Verify date').click();
