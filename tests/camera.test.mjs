@@ -87,3 +87,18 @@ test('focus follows enabled camera controls without stealing it from sound setti
   f.stop();
   assert.equal(f.document.activeElement, sound);
 });
+
+test('missing or invalid scores never imply open eyes or extend an episode', async () => {
+  const f = fixture();
+  await f.start();
+  f.frame(100);
+  for (const score of [undefined, NaN, Infinity, -1, 1.2]) {
+    f.model.detectForVideo = () => ({faceLandmarks:[{}], faceBlendshapes:[{categories:[
+      {categoryName:'eyeBlinkLeft',score:1}, {categoryName:'eyeBlinkRight',score}
+    ]}]});
+    f.element('#video').currentTime += 0.1;
+    f.frame(f.element('#video').currentTime * 1000 + 100);
+    assert.equal(f.element('#statusTitle').textContent,'Eye scores unavailable');
+    assert.equal(f.element('#timer').textContent,'0.0s');
+  }
+});

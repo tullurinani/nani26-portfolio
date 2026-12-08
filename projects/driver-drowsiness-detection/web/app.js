@@ -45,7 +45,7 @@ function resetClosure() {
 
 function getScore(categories, name) {
   const item = categories?.find((entry) => (entry.categoryName || entry.category_name) === name);
-  return typeof item?.score === "number" ? item.score : 0;
+  return Number.isFinite(item?.score) && item.score >= 0 && item.score <= 1 ? item.score : null;
 }
 
 async function loadLandmarker() {
@@ -125,7 +125,10 @@ function processFrame(now) {
         const right = getScore(blendshapeCategories, "eyeBlinkRight");
         const eyesClosed = left >= EYE_CLOSED_SCORE && right >= EYE_CLOSED_SCORE;
 
-        if (eyesClosed) {
+        if (left === null || right === null) {
+          resetClosure();
+          setStatus("Eye scores unavailable", "Keep both eyes visible and check the lighting.");
+        } else if (eyesClosed) {
           closedSince ??= now;
           const elapsed = now - closedSince;
           timerLabel.textContent = (elapsed / 1000).toFixed(1) + "s";
