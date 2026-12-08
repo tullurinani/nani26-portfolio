@@ -101,7 +101,7 @@ function Surprise({close}) {
       <div className="love-symbol" key={String(yes)} aria-hidden="true">
         <span className="love-sparkle">✦</span><Heart/><span className="love-sparkle">✦</span>
       </div>
-      <h2 id="love-title" aria-live="polite" aria-label={yes ? "I Love youuu!🫠❤️" : undefined}>{yes ? <>I Love youuu!<span className="love-emojis" aria-hidden="true">🫠❤️</span></>  : no ? 'Sorry, you missed your chance!' : checkingDate ? 'When did we propose?' : 'Are U Amulya?'}</h2>
+      <h2 id="love-title" aria-live="polite" aria-label={yes ? "I Love youuu!🫠❤️" : undefined}>{yes ? <>I Love youuu!<span className="love-emojis" aria-hidden="true">🫠❤️</span></>  : no ? 'Sorry, you missed your chance!' : checkingDate ? 'When did I proposed?' : 'Are U Amulya?'}</h2>
       <div className="love-divider" aria-hidden="true">✧</div>
       {checkingDate && <form className="love-date love-options" onSubmit={verifyDate}>
         <label htmlFor="love-date">Our proposal date</label>
