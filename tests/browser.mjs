@@ -200,6 +200,21 @@ try {
   assert.equal(new URL(page.url()).hash, '#notes');
   assert.equal(await page.locator('dialog[open]').count(), 0);
   assert.equal(await page.locator('.nt-play button').count(), 0);
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  for (const width of [320,375,430,768,1051,1280]) {
+    await page.setViewportSize({width,height:680});
+    const clipped = await page.evaluate(() =>
+      [...document.querySelectorAll('html,.navrow,.lab-console,.lab-skill-box,.lab-controls,.lab-output')]
+        .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className || el.tagName));
+    assert.deepEqual(clipped, [], 'Overflow at 200% text and ' + width + 'px: ' + clipped);
+    if (await menu.isVisible()) {
+      await menu.click();
+      await page.locator('#primary-nav a').last().focus();
+      assert.ok(await page.locator('#primary-nav a').last().evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
+      await page.keyboard.press('Escape');
+    }
+  }
+  await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
   await page.emulateMedia({reducedMotion:'no-preference'});
   // A lazy chunk importing the unversioned entry mounts the application twice.
   if (await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2')) &&
