@@ -36,7 +36,10 @@ try {
   const love = page.getByRole('dialog',{name:'I Love youuu!🫠❤️'});
   await surprise.click();
   await page.getByRole('button',{name:'No',exact:true}).click();
-  assert.equal(await page.locator('dialog[open]').count(), 0);
+  const declined = page.getByRole('dialog',{name:'Sorry, you missed your chance!'});
+  await declined.waitFor();
+  assert.equal(await declined.locator('.love-rain').count(), 0);
+  await declined.waitFor({state:'detached'});
   assert.ok(await focused(surprise));
   await surprise.click();
   await button('Yes').click();
