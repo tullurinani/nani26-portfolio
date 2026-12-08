@@ -114,6 +114,15 @@ function App(){
   const [activeProject,setActiveProject] = useState(null);
   const [brief,setBrief]=useState(false),[menu,setMenu]=useState(false),[palette,setPalette]=useState(false),[openNote,setOpenNote]=useState(null),[toast,setToast]=useState('');
   const timer=useRef(), scrollController=useRef(null), reduced=useReducedMotion();
+  // A wrapped header must leave anchored headings visible at larger text sizes.
+  useEffect(() => {
+    const header = document.querySelector('.topbar');
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--header-offset', (header.offsetHeight + 4) + 'px');
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   const menuButton = useRef(null);
   const primaryNav = useRef(null);
   useEffect(() => {
