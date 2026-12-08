@@ -10,13 +10,13 @@ function Heart() {
 
 function Hearts() {
   return <div className="love-rain" aria-hidden="true">
-    {Array.from({length:48}, (_,i) => {
+    {Array.from({length:64}, (_,i) => {
       const x = (i * 37) % 101;
       return <i key={i} style={{
         '--x': x + '%', '--burst': (50-x) + 'vw',
-        '--size': 12 + i*13%29 + 'px', '--turn': (i%2 ? 1 : -1)*(60+i*23%200) + 'deg',
-        animationDelay: (i%4)*.38 + (i%7)*.045 + 's',
-        animationDuration: 2.2 + (i%9)*.14 + 's'
+        '--size': 10 + i*13%34 + 'px', '--turn': (i%2 ? 1 : -1)*(60+i*23%200) + 'deg',
+        animationDelay: (i%5)*.40 + (i%7)*.045 + 's',
+        animationDuration: 2.7 + (i%9)*.19 + 's'
       }}><Heart/></i>;
     })}
   </div>;
@@ -30,9 +30,12 @@ function Surprise({close}) {
     onCancel={event => { event.preventDefault(); close(); }}
     onClick={event => { if (event.target === dialog.current) close(); }}>
     {yes && <Hearts/>}
-    <div className="love-card">
-      <div className="love-symbol" key={String(yes)}><Heart/></div>
-      <h2 id="love-title" aria-live="polite">{yes ? 'I love you Amulya' : 'Are U Amulya?'}</h2>
+    <div className="love-card" data-celebrating={yes || undefined}>
+      <div className="love-symbol" key={String(yes)} aria-hidden="true">
+        <span className="love-sparkle">✦</span><Heart/><span className="love-sparkle">✦</span>
+      </div>
+      <h2 id="love-title" aria-live="polite">{yes ? <>I love you <em>Amulya</em></> : 'Are U Amulya?'}</h2>
+      <div className="love-divider" aria-hidden="true">✧</div>
       <div className="love-options">
         {yes ? <button type="button" key="close" autoFocus onClick={close}>Close</button> : <>
           <button type="button" onClick={() => setYes(true)}>Yes</button>
