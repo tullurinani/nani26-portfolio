@@ -36,9 +36,9 @@ The application is in `ui/`. Its 3D scene loads on demand, and the note search r
 
 ## Updating content
 
-Edit the React components in `ui/`. The contact profile and navigation live in `ui/main.jsx`, projects in `ui/Projects.jsx`, and learning content in `ui/notes-data`. Keep the fallback links in `index.html` aligned with the app.
+Edit the React components in `ui/`. The contact profile and navigation live in `ui/main.jsx`, projects in `ui/Projects.jsx`, and learning content in `ui/notes-data.js`. Keep the fallback links in `index.html` aligned with the app.
 
-After building, run `python -m http.server 8000` from the repository root and open [the responsive checks](http://localhost:8000/tests/responsive.html). Select each page and run the checks. Use the viewport buttons to inspect menus, dialogs and long text. Check light and dark themes and keyboard navigation separately.
+After building, run `python -m http.server 8000` from the repository root and open [the responsive checks](http://localhost:8000/tests/responsive.html). Select each page and run the checks. Repeat with **Double text size in preview** to catch clipped controls inside the simulator and project cards. Use the viewport buttons to inspect menus, dialogs and long text. Check light and dark themes and keyboard navigation separately.
 
 This is a static portfolio hosted with GitHub Pages. It does not include a server-side admin system or a shared content database.
 
@@ -49,7 +49,15 @@ This is a static portfolio hosted with GitHub Pages. It does not include a serve
 - **Download JSON** saves the finished simulator example locally. It sends no request to the task API. **Copy email draft** puts the visitor’s message on their clipboard. Neither contact action sends a message by itself.
 - On a desktop with WebGL 2, open the Network panel and reload the homepage. The Three.js files should first appear after **Play 3D**. Select **Stop 3D** to return to the static diagram. With reduced motion enabled, check that the portrait appears without a play control.
 
+## Keyboard and reading checks
+
+- Search the notes for `#JDBC`. Open the first match, step through the filtered notes with **Next note**, then press Escape. Focus should return to the row you opened and the filter should remain.
+- In the command palette, press Up to reach the final result and Down to return to the search field. Type a different query and confirm the first visible result matches the action Enter runs.
+- With JavaScript disabled, reload the homepage. All six project resources and the résumé should be reachable. The driver project overview links to the live demo, which requires JavaScript.
+
 ## Verification before publishing
+
+Build before running the suite after source changes. The release tests compare the two cache keys in `index.html` with the generated files and check module imports from the entry point. If they fail, rebuild and review the output before committing. A successful hash check alone cannot detect unbuilt source changes.
 
 - Run `npm test` with Python 3 and Node.js 22.12 or newer. The tests resolve local links, check sitemap pages and exercise note search and the demo with simulated camera streams. No hardware or model downloads are required.
 - After the production build, run `npm run test:browser`. Set `CHROME_PATH` to the absolute path of a local Chrome or Chromium executable, or install the bundled browser with `npx playwright-core install chromium`. The test serves files from the checkout inside Chromium, blocks external requests and uses synthetic contact fields. It opens each note and architecture dialog and tests mobile keyboard navigation without sending email.
