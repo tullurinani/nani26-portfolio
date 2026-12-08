@@ -67,7 +67,7 @@
   .project-card, .project-code { break-inside:avoid; }
 }
 
-.project-page :is(.project-card,.project-stat,.project-hero > div) { min-width:0; overflow-wrap:anywhere; }
+.project-page :is(.project-card,.project-stat,.project-hero > div,.project-section-intro) { min-width:0; overflow-wrap:anywhere; }
 .project-page .project-code { overflow-wrap:anywhere; tab-size:2; }
 .project-page .project-nav a, .project-page .project-footer a { display:inline-flex; align-items:center; min-height:44px; }
 @media (max-width: 480px) {
