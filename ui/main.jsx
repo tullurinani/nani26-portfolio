@@ -77,6 +77,10 @@ function normalizeSearch(value) {
 function Palette({close,openReader,openProject,copy,navigate}){
   const ref=useRef(null);
   const [query,setQuery]=useState('');
+  const resultList = useRef(null);
+  useEffect(() => {
+    resultList.current.scrollTop = 0;
+  }, [query]);
   useModal(ref, 'input');
   const actions=[...sections.map(([label,id])=>({label:'Go to '+label,fn:()=>requestAnimationFrame(()=>navigate(id))})),
     {label:'Copy email',keywords:'e-mail mail address',fn:()=>copy(profile.email)},{label:'Copy phone',keywords:'mobile number',fn:()=>copy(profile.phone)},
@@ -94,7 +98,7 @@ function Palette({close,openReader,openProject,copy,navigate}){
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
       e.preventDefault();
       ref.current.querySelector(e.key==='ArrowDown'?'.results button':'.results button:last-child')?.focus();
-    }}}/></label><span className="sr-only" role="status">{results.length} results. Use the arrow keys to browse.</span><div className="results" onKeyDown={e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const row=e.target.closest('button');const next=e.key==='ArrowDown'?row?.nextElementSibling:row?.previousElementSibling;
+    }}}/></label><span className="sr-only" role="status">{results.length} results. Use the arrow keys to browse.</span><div className="results" ref={resultList} onKeyDown={e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const row=e.target.closest('button');const next=e.key==='ArrowDown'?row?.nextElementSibling:row?.previousElementSibling;
     (next || ref.current.querySelector('input'))?.focus()}}>{results.map(item=><button key={item.label} onClick={()=>run(item)}><span>{item.label}</span><small>{item.note?'Note':item.project?'Project':'Action'}</small></button>)}{!results.length&&<p>No matches. Try “JDBC” or “email”.</p>}</div></div></dialog>
 }
 

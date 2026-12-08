@@ -78,6 +78,12 @@ try {
   const trigger = button(/Open command palette/);
   await trigger.click();
   const query = page.getByRole('textbox',{name:'Search commands'});
+  await query.press('ArrowUp');
+  await page.waitForSelector('.results button:last-child:focus');
+  await page.keyboard.press('ArrowDown');
+  assert.ok(await focused(query));
+  await query.fill('access');
+  await page.waitForFunction(() => document.querySelector('.results').scrollTop === 0);
   await query.fill('previousDepartment');
   await query.press('ArrowDown');
   await page.waitForSelector('.results button:focus');
