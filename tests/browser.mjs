@@ -172,12 +172,33 @@ try {
   assert.equal(await page.getByLabel('Study note URL').inputValue(), 'http://localhost/#notes/jml');
   await page.locator('.review-questions summary').click();
   assert.deepEqual(await page.locator('.review-questions li').allTextContents(), notes[0].questions);
+  await button('Next note').click();
+  await page.getByRole('heading',{name:notes[1].title}).waitFor();
+  assert.equal(new URL(page.url()).hash, '#notes/identity-accounts');
+  await button('Previous note').click();
+  await page.getByRole('heading',{name:notes[0].title}).waitFor();
+  assert.ok(await button('Previous note').isDisabled());
   await page.goto('http://localhost/?source=test#notes/sod');
   await page.getByRole('heading',{name:notes[13].title}).waitFor();
   await escape();
   assert.equal(new URL(page.url()).hash, '#notes');
   await button(/Browse all/).click();
   await page.waitForSelector('.notes-row:nth-child(5):focus');
+  await search.fill('#JDBC');
+  const filtered = await rows.locator('strong').allTextContents();
+  assert.ok(filtered.length > 1);
+  await rows.first().click();
+  for (const title of filtered.slice(1)) {
+    await button('Next note').click();
+    await page.getByRole('heading',{name:title,exact:true}).waitFor();
+  }
+  assert.ok(await button('Next note').isDisabled());
+  await escape();
+  assert.ok(await focused(rows.first()));
+  await page.goto('http://localhost/?source=test#notes/nonexistent');
+  await page.getByText(/Study note unavailable/).waitFor();
+  assert.equal(new URL(page.url()).hash, '#notes');
+  assert.equal(await page.locator('dialog[open]').count(), 0);
   assert.equal(await page.locator('.nt-play button').count(), 0);
   await page.emulateMedia({reducedMotion:'no-preference'});
   // A lazy chunk importing the unversioned entry mounts the application twice.
