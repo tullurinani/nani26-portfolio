@@ -170,6 +170,11 @@ function App(){
     function followHash() {
       const id = parseNoteHash(location.hash);
       setOpenNote(id);
+      if (id === null && location.hash.startsWith('#notes/')) {
+        history.replaceState(history.state, '', '#notes');
+        navigateToSection('notes', null, false);
+        notify('Study note unavailable. Search the library below.');
+      }
       if (id !== null) {
         setPalette(false);
         setActiveProject(null);
