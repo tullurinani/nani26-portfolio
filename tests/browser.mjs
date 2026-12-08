@@ -43,6 +43,14 @@ try {
   assert.ok(await focused(surprise));
   await surprise.click();
   await button('Yes').click();
+  const proposalDate = page.getByLabel('Our proposal date');
+  assert.equal(await page.locator('.love-memory, .love-rain').count(), 0);
+  await proposalDate.fill('2023-01-25');
+  await button('Verify date').click();
+  await page.getByRole('alert').getByText('Don’t dare to see if you’re not Amulya.').waitFor();
+  assert.equal(await love.count(), 0);
+  await proposalDate.fill('2023-01-26');
+  await button('Verify date').click();
   await love.waitFor();
   assert.equal(await love.locator("h2").textContent(), "I Love youuu!🫠❤️");
   assert.equal(await love.locator('.love-rain i').first().evaluate(el => el.getAnimations().length), 0);
@@ -50,8 +58,13 @@ try {
   await page.emulateMedia({reducedMotion:'no-preference'});
   await surprise.click();
   await button('Yes').click();
+  await proposalDate.fill('2023-01-26');
+  await button('Verify date').click();
   await love.waitFor();
   assert.equal(await love.locator('.love-rain i').first().evaluate(el => el.getAnimations().length), 1);
+  await love.locator('.love-memory video').waitFor({state:'attached'});
+  assert.equal(await love.locator('.love-memory img').count(), 18);
+  assert.equal(await love.locator('.love-memories').evaluate(el => getComputedStyle(el).zIndex), '3');
   await love.getByRole('button',{name:'Close'}).click();
   assert.ok(await focused(surprise));
   await page.emulateMedia({reducedMotion:'reduce'});

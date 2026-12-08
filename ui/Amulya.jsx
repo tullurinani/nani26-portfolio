@@ -57,7 +57,7 @@ function FallingMemories() {
       const lane = (index * 3) % 5;
       const side = index % 2 ? 'right' : 'left';
       return <div key={memory} className="love-memory" style={{
-        [side]: (3 + lane * 6) + '%',
+        [side]: (4 + lane * 10) + '%',
         '--tilt': (side === 'left' ? -1 : 1) * (7 + lane * 3) + 'deg',
         '--drift': (side === 'left' ? 1 : -1) * (12 + lane * 4) + 'px',
         animationDelay: index * .43 + 's',
@@ -78,6 +78,14 @@ function Surprise({close}) {
   const [answer, setAnswer] = useState(null);
   const yes = answer === 'yes';
   const no = answer === 'no';
+  const checkingDate = answer === 'date';
+  const [date, setDate] = useState('');
+  const [wrongDate, setWrongDate] = useState(false);
+  function verifyDate(event) {
+    event.preventDefault();
+    if (date === '2023-01-26') setAnswer('yes');
+    else setWrongDate(true);
+  }
   useModal(dialog, '[data-dismiss]');
   useEffect(() => {
     if (!no) return;
@@ -94,11 +102,20 @@ function Surprise({close}) {
       <div className="love-symbol" key={String(yes)} aria-hidden="true">
         <span className="love-sparkle">✦</span><Heart/><span className="love-sparkle">✦</span>
       </div>
-      <h2 id="love-title" aria-live="polite" aria-label={yes ? "I Love youuu!🫠❤️" : undefined}>{yes ? <>I Love youuu!<span className="love-emojis" aria-hidden="true">🫠❤️</span></> : no ? 'Sorry, you missed your chance!' : 'Are U Amulya?'}</h2>
+      <h2 id="love-title" aria-live="polite" aria-label={yes ? "I Love youuu!🫠❤️" : undefined}>{yes ? <>I Love youuu!<span className="love-emojis" aria-hidden="true">🫠❤️</span></>  : no ? 'Sorry, you missed your chance!' : checkingDate ? 'When did we propose?' : 'Are U Amulya?'}</h2>
       <div className="love-divider" aria-hidden="true">✧</div>
-      {!no && <div className="love-options">
+      {checkingDate && <form className="love-date love-options" onSubmit={verifyDate}>
+        <label htmlFor="love-date">Our proposal date</label>
+        <input id="love-date" type="date" required autoFocus value={date}
+          aria-invalid={wrongDate || undefined} aria-describedby={wrongDate ? 'love-date-error' : undefined}
+          onChange={event => { setDate(event.target.value); setWrongDate(false); }}/>
+        {wrongDate && <p id="love-date-error" role="alert">Don’t dare to see if you’re not Amulya.</p>}
+        <button type="submit">Verify date</button>
+        <button type="button" data-dismiss="" onClick={close}>Cancel</button>
+      </form>}
+      {!no && !checkingDate && <div className="love-options">
         {yes ? <button type="button" key="close" autoFocus onClick={close}>Close</button> : <>
-          <button type="button" onClick={() => setAnswer('yes')}>Yes</button>
+          <button type="button" onClick={() => setAnswer('date')}>Yes</button>
           <button type="button" data-dismiss="" onClick={() => setAnswer('no')}>No</button>
         </>}
       </div>}
