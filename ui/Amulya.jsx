@@ -1,7 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {useModal} from './useModal';
 import './amulya.css';
-import emojiReference from '../assets/img/amulya-emoji-reference.webp';
 
 function Heart() {
   return <svg viewBox="0 0 32 30" aria-hidden="true" focusable="false">
@@ -44,7 +43,7 @@ function Surprise({close}) {
       <div className="love-symbol" key={String(yes)} aria-hidden="true">
         <span className="love-sparkle">✦</span><Heart/><span className="love-sparkle">✦</span>
       </div>
-      <h2 id="love-title" aria-live="polite" aria-label={yes ? "I Love youuu!🫠❤️" : undefined}>{yes ? <>I Love youuu!<span className="love-emojis" aria-hidden="true" style={{backgroundImage: `url("${emojiReference}")`}}>🫠❤️</span></> : no ? 'Sorry, you missed your chance!' : 'Are U Amulya?'}</h2>
+      <h2 id="love-title" aria-live="polite" aria-label={yes ? "I Love youuu!🫠❤️" : undefined}>{yes ? <>I Love youuu!<span className="love-emojis" aria-hidden="true">🫠❤️</span></> : no ? 'Sorry, you missed your chance!' : 'Are U Amulya?'}</h2>
       <div className="love-divider" aria-hidden="true">✧</div>
       {!no && <div className="love-options">
         {yes ? <button type="button" key="close" autoFocus onClick={close}>Close</button> : <>
