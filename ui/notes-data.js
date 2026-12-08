@@ -261,8 +261,11 @@ export const notes = originals.map((original, id) => ({
 }));
 
 const ignore = new Set("a an the to of or in and for on i how what why can should do does did are is it my as at after before we would me about which have from with when happens someone person".split(" "));
+const lifecycleTerms = new Map([
+  ['offboarding','leaver'], ['joiners','joiner'], ['movers','mover'], ['leavers','leaver']
+]);
 function terms(value) {
-  return value.toLowerCase().match(/[a-z0-9]+/g)?.filter(word => !ignore.has(word)) || [];
+  return value.toLowerCase().match(/[a-z0-9]+/g)?.filter(word => !ignore.has(word)).map(word => lifecycleTerms.get(word) || word) || [];
 }
 const vocabulary = new Set();
 const models = notes.map(note => {
@@ -284,6 +287,7 @@ export function searchNotes(query = "") {
   const plain = query.replace(/#[\w-]+/g, "").trim().toLowerCase();
   if (!plain) return candidates;
   const words = [...new Set(terms(plain))];
+  const question = plain.replace(/[?.!]+$/, "");
   const known = words.filter(word => vocabulary.has(word));
   // Equal-prior multinomial Naive Bayes scores combine with direct text hits.
   return candidates.map(note => {
@@ -292,6 +296,7 @@ export function searchNotes(query = "") {
     const hasEvidence = words.some(word => counts.has(word) || matches(word, headline, titleTerms) || matches(word, body, bodyTerms));
     const intent = known.reduce((score, word) => score + Math.log((1 + (counts.get(word) || 0)) / (size + vocabulary.size)), 0);
     const direct = words.reduce((score, word) => score + (matches(word, headline, titleTerms) ? 2 : 0) + (matches(word, body, bodyTerms) ? 0.4 : 0), 0);
-    return {note, score: intent + direct + (headline.includes(plain) ? 4 : 0), hasEvidence};
-  }).filter(row => row.hasEvidence).sort((a, b) => b.score - a.score || a.note.id - b.note.id).map(row => row.note);
+    const exact = note.questions.some(q => q.toLowerCase().replace(/[?.!]+$/, "") === question);
+    return {note, exact, score: intent + direct + (headline.includes(plain) ? 4 : 0), hasEvidence};
+  }).filter(row => row.hasEvidence).sort((a, b) => Number(b.exact) - Number(a.exact) || b.score - a.score || a.note.id - b.note.id).map(row => row.note);
 }

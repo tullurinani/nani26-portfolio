@@ -26,3 +26,12 @@ test('search finds identifiers shown only in examples', () => {
 test('short terms do not match fragments of longer words', () => {
   assert.deepEqual(searchNotes('dbc'), []);
 });
+
+test('all listed practice questions lead to their own guide', () => {
+  for (const note of notes) for (const question of note.questions) {
+    assert.equal(searchNotes(question.toUpperCase().replace(/\?$/, ''))[0]?.id, note.id, question);
+  }
+});
+test('plural lifecycle events and offboarding find the JML guide', () => {
+  for (const q of ['joiners','movers','leavers','offboarding']) assert.equal(searchNotes(q)[0]?.id, 0);
+});
