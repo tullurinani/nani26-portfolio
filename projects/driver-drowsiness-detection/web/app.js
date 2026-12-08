@@ -30,17 +30,21 @@ let lastFrameAt = 0;
 let lastVideoTime = -1;
 let audioContext = null;
 
+function updateText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+
 function setStatus(title, copy, mode = "normal") {
-  if (statusTitle.textContent !== title) statusTitle.textContent = title;
-  if (statusCopy.textContent !== copy) statusCopy.textContent = copy;
+  updateText(statusTitle, title);
+  updateText(statusCopy, copy);
   statusOrb.classList.toggle("alert", mode === "alert");
-  cameraState.textContent = mode === "alert" ? "POSSIBLE PROLONGED EYE CLOSURE" : title.toUpperCase();
+  updateText(cameraState, mode === "alert" ? "POSSIBLE PROLONGED EYE CLOSURE" : title.toUpperCase());
 }
 
 function resetClosure() {
   closedSince = null;
   alertedThisEpisode = false;
-  timerLabel.textContent = "0.0s";
+  updateText(timerLabel, "0.0s");
 }
 
 function getScore(categories, name) {
@@ -131,7 +135,7 @@ function processFrame(now) {
         } else if (eyesClosed) {
           closedSince ??= now;
           const elapsed = now - closedSince;
-          timerLabel.textContent = (elapsed / 1000).toFixed(1) + "s";
+          updateText(timerLabel, (elapsed / 1000).toFixed(1) + "s");
           if (elapsed >= HOLD_MS) {
             if (!alertedThisEpisode) {
               alerts += 1;

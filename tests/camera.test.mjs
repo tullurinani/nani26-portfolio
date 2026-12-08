@@ -102,3 +102,17 @@ test('missing or invalid scores never imply open eyes or extend an episode', asy
     assert.equal(f.element('#timer').textContent,'0.0s');
   }
 });
+
+test('unchanged frames do not rewrite the camera overlay or timer', async () => {
+  const f = fixture();
+  await f.start();
+  f.model.detectForVideo = () => ({faceLandmarks:[]});
+  f.frame(100);
+  for (const id of ['#cameraState','#timer','#statusTitle','#statusCopy']) {
+    const value = f.element(id).textContent;
+    Object.defineProperty(f.element(id),'textContent',{get:()=>value, set:()=>assert.fail('rewrote '+id)});
+  }
+  f.element('#video').currentTime = 0.2;
+  f.frame(200);
+  assert.equal(f.element('#statusTitle').textContent,'Face not detected');
+});
