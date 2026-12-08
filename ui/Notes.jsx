@@ -7,9 +7,10 @@ import "./notes.css";
 
 const featuredTags = ["Saviynt", "JML", "JDBC", "SoD", "InterviewPrep"];
 
-function Reader({ note, close }) {
+function Reader({ note, close, readingList, select }) {
   const ref = useRef(null);
   useModal(ref);
+  const position = readingList.indexOf(note);
   const sample = useRef(null);
   const [feedback, setFeedback] = useState('');
   const [manualLink, setManualLink] = useState('');
@@ -75,6 +76,11 @@ function Reader({ note, close }) {
           <summary>Practice questions ({note.questions.length})</summary>
           <ol>{note.questions.map(question => <li key={question}>{question}</li>)}</ol>
         </details>
+        {position >= 0 && readingList.length > 1 && <nav className="reading-order" aria-label="Browse study notes">
+          <button type="button" disabled={!position} onClick={() => select(readingList[position-1].id)}>Previous note</button>
+          <span>{position + 1} of {readingList.length}</span>
+          <button type="button" disabled={position === readingList.length-1} onClick={() => select(readingList[position+1].id)}>Next note</button>
+        </nav>}
       </article>
     </dialog>
   );
@@ -128,7 +134,7 @@ export default function Notes({ openNote, setOpenNote }) {
       </div>
       {!results.length && <div className="notes-empty">Try another keyword or remove a topic.</div>}
       {!filtering && <button className="notes-more" type="button" aria-expanded={expanded} aria-controls="note-results" onClick={toggleList}>{expanded ? "Show fewer notes" : "Browse all " + notes.length + " notes"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>}
-      {current && <Reader key={current.id} note={current} close={() => setOpenNote(null)}/>}
+      {current && <Reader key={current.id} note={current} readingList={results.includes(current) ? results : notes} select={setOpenNote} close={() => setOpenNote(null)}/>}
     </section>
   );
 }

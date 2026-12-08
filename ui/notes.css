@@ -57,3 +57,9 @@
 .review-questions li { margin-bottom:.75rem; line-height:1.6; }
 .note-share { padding-left:0; padding-right:0; }
 .note-share input { width:100%; min-width:0; padding:.65rem; background:var(--panel); color:var(--ink); border:1px solid var(--line); }
+
+.reading-order { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; margin-top:2rem; }
+.reading-order button { min-height:44px; padding:.5rem .8rem; border:1px solid var(--control); border-radius:.5rem; }
+.reading-order button:disabled { opacity:.55; cursor:default; }
+.reading-order span { font-size:.875rem; color:var(--muted); }
+.note-reader { scroll-padding-block-start:5.5rem; }

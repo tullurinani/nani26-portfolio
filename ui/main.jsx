@@ -1,5 +1,5 @@
 import {contactDraft} from './contact.js';
-import {parseNoteHash} from './NoteLinks.js';
+import {noteHash, parseNoteHash} from './NoteLinks.js';
 import {useModal} from './useModal';
 import {closePanel} from './panelMotion';
 import React, {useEffect, useRef, useState} from 'react';
@@ -191,7 +191,7 @@ function App(){
     };
   }, []);
   function selectNote(id) {
-    if (id === null && parseNoteHash(location.hash) !== null) history.replaceState(history.state, '', '#notes');
+    if (parseNoteHash(location.hash) !== null) history.replaceState(history.state, '', id === null ? '#notes' : noteHash(id));
     setOpenNote(id);
   }
   function notify(message){setToast(message);clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(''),3400)}
