@@ -62,6 +62,7 @@ export const projects = [
     intro: 'A webcam prototype that tracks eye visibility and alerts on sustained changes.',
     tools: ['Python', 'OpenCV', 'Haar cascades', 'Tkinter'],
     url: './projects/driver-drowsiness-detection/web/', resource: 'Demo page',
+    overview: './projects/driver-drowsiness-detection/',
     source: repo + '/tree/main/projects/driver-drowsiness-detection',
     nodes: [
       ['Capture', 'The Python desktop prototype reads video frames from a webcam.'],
@@ -99,6 +100,7 @@ function Architecture({ project, close }) {
         <li key={name}><button aria-pressed={selected === i} onClick={() => setSelected(i)}>{name}</button></li>)}</ol>
       <div className="prj-stage" role="status" aria-atomic="true"><strong>{project.nodes[selected][0]}</strong><p>{project.nodes[selected][1]}</p></div>
       <a href={project.link || project.url}>{project.resource === 'Lab guide' ? 'Open Postman lab guide' : project.resource === 'Notes' ? 'Read lab notes' : project.resource === 'Demo page' ? 'Open browser demo' : 'Read project overview'} ↗</a>
+      {project.overview && <a href={project.overview}>Setup and tests ↗</a>}
       {project.source && <a href={project.source}>Source code ↗</a>}
     </div>
   </dialog>;
@@ -113,6 +115,7 @@ function Card({ project, open }) {
     <p>{project.intro}</p>
     <ul className="prj-tags" aria-label="Technology stack">{project.tools.map(tool => <li key={tool}>{tool}</li>)}</ul>
     <div className="prj-actions"><button aria-haspopup="dialog" onClick={open} aria-label={'View architecture for ' + project.name}>Architecture <span aria-hidden="true">→</span></button>
+      {project.overview && <a href={project.overview} aria-label={'Setup and tests for ' + project.name}>Setup and tests ↗</a>}
       <a href={project.link || project.url} aria-label={'Open ' + project.resource + ' for ' + project.name}>{project.resource} ↗</a></div>
   </article>;
 }

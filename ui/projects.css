@@ -71,3 +71,5 @@
 .prj-dialog { scroll-padding-top:5rem; }
 .prj-dialog .prj-flow button, .prj-actions > *, .prj-dialog a { display:inline-flex; align-items:center; min-height:44px; }
 .prj-flow li, .prj-flow button { min-width:0; max-width:100%; }
+
+.prj-actions { flex-wrap:wrap; row-gap:.4rem; }
