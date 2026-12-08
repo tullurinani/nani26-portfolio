@@ -32,6 +32,25 @@ try {
     await page.keyboard.press('Escape');
     await page.locator('dialog[open]').waitFor({state:'detached'});
   };
+  const surprise = button('Are U Amulya?');
+  const love = page.getByRole('dialog',{name:'I love you Amulya'});
+  await surprise.click();
+  await page.getByRole('button',{name:'No',exact:true}).click();
+  assert.equal(await page.locator('dialog[open]').count(), 0);
+  assert.ok(await focused(surprise));
+  await surprise.click();
+  await button('Yes').click();
+  await love.waitFor();
+  assert.equal(await love.locator('.love-rain i').first().evaluate(el => el.getAnimations().length), 0);
+  await escape();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await surprise.click();
+  await button('Yes').click();
+  await love.waitFor();
+  assert.equal(await love.locator('.love-rain i').first().evaluate(el => el.getAnimations().length), 1);
+  await love.getByRole('button',{name:'Close'}).click();
+  assert.ok(await focused(surprise));
+  await page.emulateMedia({reducedMotion:'reduce'});
   const fallback = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:568}});
   try {
     await fallback.route('**/*', route => route.request().url() === 'http://localhost/'
