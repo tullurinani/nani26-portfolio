@@ -40,12 +40,13 @@
           </div>
           <div class="camera-state" id="cameraState">WAITING FOR CAMERA</div>
         </div>
+        <p class="privacy" id="demo-limit">Use only while seated and stationary. This demo can miss events or give false alerts. Never use it while driving.</p>
         <div class="controls" id="controls" tabindex="-1">
-          <button id="startBtn" disabled aria-describedby="privacy" class="primary">Start camera demo</button>
+          <button id="startBtn" disabled aria-describedby="demo-limit privacy" class="primary">Start camera demo</button>
           <button id="stopBtn" class="secondary" disabled>Stop</button>
         </div>
         <label class="sound-setting"><input type="checkbox" id="soundEnabled" checked> Sound an alert for prolonged eye closure</label>
-        <p class="privacy" id="privacy">Camera frames are analysed in this browser and are not uploaded to this site. Switching tabs stops the camera. Start it again when you return.</p>
+        <p class="privacy" id="privacy">Starting the demo downloads MediaPipe from jsDelivr and the model from Google. Camera frames are analysed in this browser and are not uploaded to this site. Switching tabs stops the camera. Start it again when you return.</p>
       </div>
 
       <aside class="status-panel">
@@ -70,7 +71,7 @@
     <section class="details">
       <article><span class="number">01</span><h3>Face landmarks</h3><p>MediaPipe Face Landmarker estimates facial landmarks and eye-blink blendshape scores in the browser.</p></article>
       <article><span class="number">02</span><h3>Closed-eye timer</h3><p>A short blink does not trigger an alert. The timer watches for continuous closure lasting at least 1.8 seconds.</p></article>
-      <article><span class="number">03</span><h3>Advisory alert</h3><p>A possible prolonged eye-closure warning sounds once per episode and resets when the eyes reopen.</p></article>
+      <article><span class="number">03</span><h3>Advisory alert</h3><p>The warning appears once per episode. Sound depends on the checkbox and browser audio settings. Reopening your eyes resets the timer.</p></article>
     </section>
 
     <div class="warning">
