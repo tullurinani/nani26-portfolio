@@ -114,6 +114,9 @@ function ScrollNetwork(){
   </motion.svg></div>
 }
 
+const isSurprisePage = /^\/admin(?:\/index\.html|\/)?$/.test(location.pathname);
+const sectionHref = id => (isSurprisePage ? location.pathname + location.search : '') + '#' + id;
+
 function App(){
   const [light,setLight]=useState(() => document.documentElement.dataset.theme !== 'dark');
   const [activeProject,setActiveProject] = useState(null);
@@ -159,7 +162,8 @@ function App(){
     scrollController.current = scroller;
     function intercept(event) {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = event.target.closest?.('a[href^="#"]');
+      const link = event.target.closest?.('a[href]');
+      if (!link || link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search) return;
       const id = link?.hash.slice(1);
       if (!id || !document.getElementById(id)) return;
       event.preventDefault();
@@ -176,7 +180,7 @@ function App(){
       const id = parseNoteHash(location.hash);
       setOpenNote(id);
       if (id === null && location.hash.startsWith('#notes/')) {
-        history.replaceState(history.state, '', '#notes');
+        history.replaceState(history.state, '', sectionHref('notes'));
         navigateToSection('notes', null, false);
         notify('Study note unavailable. Search the library below.');
       }
@@ -196,7 +200,7 @@ function App(){
     };
   }, []);
   function selectNote(id) {
-    if (parseNoteHash(location.hash) !== null) history.replaceState(history.state, '', id === null ? '#notes' : noteHash(id));
+    if (parseNoteHash(location.hash) !== null) history.replaceState(history.state, '', sectionHref(id === null ? 'notes' : noteHash(id).slice(1)));
     setOpenNote(id);
   }
   function notify(message){setToast(message);clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(''),3400)}
@@ -214,29 +218,23 @@ function App(){
       briefButton.current?.focus({preventScroll:true});
     });
   }
-  return <MotionConfig reducedMotion="user"><a href="#main" className="skip">Skip to content</a>
-  <header className="topbar"><div className="wrap navrow"><a href="#home" className="wordmark">Nani Tulluri<span className="brand-dot">.</span></a>
-    <nav id="primary-nav" ref={primaryNav} aria-label="Primary" className={menu?'opened':''}>{sections.map(([label,id])=><a href={'#'+id} key={id} onClick={()=>setMenu(false)}>{label}</a>)}</nav>
+  return <MotionConfig reducedMotion="user"><a href={sectionHref('main')} className="skip">Skip to content</a>
+  <header className="topbar"><div className="wrap navrow"><a href={sectionHref('home')} className="wordmark">Nani Tulluri<span className="brand-dot">.</span></a>
+    <nav id="primary-nav" ref={primaryNav} aria-label="Primary" className={menu?'opened':''}>{sections.map(([label,id])=><a href={sectionHref(id)} key={id} onClick={()=>setMenu(false)}>{label}</a>)}</nav>
     <div className="navtools"><button ref={briefButton} aria-label="Recruiter quick brief" className="brief-toggle" aria-expanded={brief} aria-controls={brief?'brief':undefined} onClick={toggleBrief}><Icon name="layers"/><span>Quick brief</span></button><button onClick={()=>setPalette(true)} aria-label="Open command palette (Control or Command K)" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title="Command palette"><Icon name="search"/></button><button aria-label={light?'Use dark theme':'Use light theme'} title={light?'Use dark theme':'Use light theme'} onClick={()=>setLight(value => !value)}><Icon name={light?'moon':'sun'}/></button><button className="hamb" ref={menuButton} aria-controls="primary-nav" aria-expanded={menu} aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}><Icon name="menu"/></button></div></div></header>
   <ScrollNetwork/><main id="main">{brief&&<section className="quick wrap" id="brief"><div><p className="eyeline">Recruiter quick brief</p><h2>Nani at a glance</h2><p>Identity governance and application integration · Hyderabad</p><strong>Saviynt EIC · SailPoint IdentityIQ · Java · SQL</strong><p>{projects.length} selected projects · {notes.length} study notes · B.Tech, Data Science (2026)</p></div><div className="quick-actions"><a className="primary" download href={profile.resume}>Download résumé <Icon name="arrow"/></a><a href={'mailto:'+profile.email}>Email Nani ↗</a><button onClick={toggleBrief}>Close brief</button></div></section>}
-  <section className="hero" id="home"><div className="hero-inner wrap">
+  <section className="hero" id="home"><div className="hero-inner wrap">{isSurprisePage && <Amulya/>}
     <motion.div className="hero-copy" initial={reduced?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:.48}}>
       <p className="eyeline hero-kicker">Identity &amp; access management</p>
       <h1>Nani<br/><span>Tulluri<span className="name-dot">.</span></span></h1>
       <p className="role">Saviynt EIC <span>/</span> SailPoint IdentityIQ</p>
       <p className="hero-lede">I like tracing an access request all the way to the account it changes. My labs bring together Saviynt, SailPoint, Java, and SQL to follow that path.</p>
-      <div className="hero-actions"><a className="primary" href="#projects">Explore my work <Icon name="arrow"/></a><a className="secondary" href={profile.resume} download="Nani-Tulluri-Resume.pdf">Download résumé <Icon name="arrow"/></a></div><Socials/>
+      <div className="hero-actions"><a className="primary" href={sectionHref('projects')}>Explore my work <Icon name="arrow"/></a><a className="secondary" href={profile.resume} download="Nani-Tulluri-Resume.pdf">Download résumé <Icon name="arrow"/></a></div><Socials/>
     </motion.div><HeroArt light={light}/>
   </div><div className="hero-meta wrap"><div><Icon name="pin"/><span>Based in<strong>Hyderabad, India</strong></span></div><div><Icon name="shield"/><span>Core tools<strong>Java, SQL &amp; JDBC</strong></span></div><div><Icon name="layers"/><span>Education<strong>B.Tech, Data Science · 2026</strong><small>Malla Reddy Engineering College</small></span></div></div></section>
   <About/><Experience/><Skills/><Projects active={activeProject} setActive={setActiveProject}/><Notes openNote={openNote} setOpenNote={selectNote}/><Contact copy={copy} notify={notify}/></main>
-  <footer className="site-foot wrap"><span>Nani Tulluri</span><a href="#home">Back to top ↑</a></footer>
+  <footer className="site-foot wrap"><span>Nani Tulluri</span><a href={sectionHref('home')}>Back to top ↑</a></footer>
   {palette&&<Palette openProject={setActiveProject} navigate={navigate} close={()=>setPalette(false)} copy={copy} openReader={setOpenNote}/>}<div role="status" className={toast?'toast':'sr-only'}>{toast}</div>
   </MotionConfig>
 }
-const isSurprisePage = /^\/admin(?:\/index\.html|\/)?$/.test(location.pathname);
-createRoot(document.getElementById('root')).render(isSurprisePage ? (
-  <main className="surprise-page" aria-label="Surprise">
-    <Amulya/>
-    <a href="/">Back to portfolio</a>
-  </main>
-) : <App/>);
+createRoot(document.getElementById('root')).render(<App/>);

@@ -3,7 +3,7 @@
 export function navigateToSection(id, scroller, updateHistory = true) {
   const target = document.getElementById(id);
   if (!target) return;
-  if (updateHistory && location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+  if (updateHistory && location.hash !== '#' + id) history.pushState(null, '', location.pathname + location.search + '#' + id);
   const top = target.getBoundingClientRect().top;
   const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
   const destination = Math.min(document.documentElement.scrollHeight - innerHeight, Math.max(0, scrollY + top - margin));

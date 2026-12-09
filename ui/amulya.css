@@ -269,15 +269,3 @@
   .love-dialog:has(.love-stop) .love-card { padding-block-end: clamp(1.55rem, 6vw, 3rem); }
   .love-stop { display: none; }
 }
-
-.surprise-page {
-  min-height: 100dvh;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 1.5rem;
-  padding: 1.25rem;
-  background: radial-gradient(ellipse at 50% 35%, #fbd5e4, var(--bg) 65%);
-}
-.surprise-page .love-trigger { position: static; justify-self: center; }
-.surprise-page > a { text-underline-offset: .2em; }
