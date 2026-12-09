@@ -75,7 +75,14 @@ function FallingMemories() {
 
 function Surprise({close}) {
   const dialog = useRef(null);
+  const closeButton = useRef(null);
   const [answer, setAnswer] = useState(null);
+  const [effectsStopped, setEffectsStopped] = useState(false);
+
+  function stopEffects() {
+    setEffectsStopped(true);
+    closeButton.current?.focus({preventScroll: true});
+  }
   const yes = answer === 'yes';
   const no = answer === 'no';
   const checkingDate = answer === 'date';
@@ -95,7 +102,7 @@ function Surprise({close}) {
   return <dialog ref={dialog} className="love-dialog" aria-labelledby="love-title"
     onCancel={event => { event.preventDefault(); close(); }}
     onClick={event => { if (event.target === dialog.current) close(); }}>
-    {yes && <><Hearts/><FallingMemories/></>}
+    {yes && !effectsStopped && <><Hearts/><FallingMemories/></>}
     <div className="love-card" data-celebrating={yes || undefined}>
       <div className="love-corners" aria-hidden="true"><span>✧</span><span>✧</span><span>✧</span><span>✧</span></div>
       <div className="love-symbol" key={String(yes)} aria-hidden="true">
@@ -113,7 +120,12 @@ function Surprise({close}) {
         <button type="button" data-dismiss="" onClick={close}>Cancel</button>
       </form>}
       {!no && !checkingDate && <div className="love-options">
-        {yes ? <button type="button" key="close" autoFocus onClick={close}>Close</button> : <>
+        {yes ? <>
+          <button type="button" ref={closeButton} key="close" autoFocus onClick={close}>Close</button>
+          {!effectsStopped && (
+            <button type="button" className="love-stop" onClick={stopEffects}>Stop animation</button>
+          )}
+        </> : <>
           <button type="button" onClick={() => setAnswer('date')}>Yes</button>
           <button type="button" data-dismiss="" onClick={() => setAnswer('no')}>No</button>
         </>}

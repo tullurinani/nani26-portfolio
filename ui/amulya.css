@@ -247,3 +247,25 @@
 }
 .love-date [aria-invalid="true"] { border-color: #a61d43; }
 .love-date [role="alert"] { color: #941639; font-weight: 600; }
+
+.love-dialog:has(.love-stop) .love-card {
+  padding-block-end: 3.5rem;
+}
+[data-celebrating] .love-options .love-stop {
+  position: absolute;
+  bottom: .65rem;
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  width: max-content;
+  max-width: 90%;
+  background: transparent;
+  color: #ffe1eb;
+  font-size: .86rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .love-dialog:has(.love-stop) .love-card { padding-block-end: clamp(1.55rem, 6vw, 3rem); }
+  .love-stop { display: none; }
+}

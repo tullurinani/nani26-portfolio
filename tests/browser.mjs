@@ -65,6 +65,9 @@ try {
   await love.locator('.love-memory video').waitFor({state:'attached'});
   assert.equal(await love.locator('.love-memory img').count(), 18);
   assert.equal(await love.locator('.love-memories').evaluate(el => getComputedStyle(el).zIndex), '3');
+  await love.getByRole('button', {name:'Stop animation'}).click();
+  assert.equal(await love.locator('.love-memories, .love-rain, video').count(), 0);
+  assert.ok(await focused(love.getByRole('button', {name:'Close'})));
   await love.getByRole('button',{name:'Close'}).click();
   assert.ok(await focused(surprise));
   await page.emulateMedia({reducedMotion:'reduce'});
