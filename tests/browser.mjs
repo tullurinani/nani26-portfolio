@@ -33,6 +33,9 @@ try {
     await page.locator('dialog[open]').waitFor({state:'detached'});
   };
   const surprise = button('Are U Amulya?');
+  await page.getByRole('heading',{name:/Nani Tulluri/}).waitFor();
+  assert.equal(await surprise.count(), 0);
+  await page.goto('http://localhost/admin/');
   const love = page.getByRole('dialog',{name:'I Love youuu!🫠❤️'});
   await surprise.click();
   await page.getByRole('button',{name:'No',exact:true}).click();
@@ -71,6 +74,9 @@ try {
   await love.getByRole('button',{name:'Close'}).click();
   assert.ok(await focused(surprise));
   await page.emulateMedia({reducedMotion:'reduce'});
+  await page.getByRole('link',{name:'Back to portfolio'}).click();
+  await page.getByRole('heading',{name:/Nani Tulluri/}).waitFor();
+  assert.equal(await surprise.count(), 0);
   const fallback = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:568}});
   try {
     await fallback.route('**/*', route => route.request().url() === 'http://localhost/'
