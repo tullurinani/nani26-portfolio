@@ -70,18 +70,6 @@ export const projects = [
       ['Measure', 'A timer tracks sustained eye non-detection across frames.'],
       ['Alert', 'The desktop interface signals a possible event. The separate browser demo uses MediaPipe facial landmarks.']
     ]
-  },
-  {
-    name: 'JSON API Lab', label: 'REST integration', motif: 'document',
-    intro: 'Practice creating, reading and updating a task in Postman. Compare the response codes for a valid request, a missing token and an invalid JSON field.',
-    tools: ['Node.js', 'SQLite', 'JSON', 'Postman'],
-    url: repo + '/tree/main/projects/json-api-lab#readme', resource: 'Lab guide',
-    nodes: [
-      ['Prepare', 'Import the collection from the lab guide. Use fictional tasks and keep the generated token private.'],
-      ['Create', 'Send a title and a Boolean completed value. The collection saves the ID returned with 201 Created.'],
-      ['Update', 'Send a PATCH request with only the changed field. Read the task again to confirm the change.'],
-      ['Delete', 'Delete the task, check for an empty 204 response and verify that reading it now returns 404.']
-    ]
   }
 ];
 
@@ -99,7 +87,7 @@ function Architecture({ project, close }) {
       <ol className="prj-flow" aria-label="Architecture stages">{project.nodes.map(([name], i) =>
         <li key={name}><button aria-pressed={selected === i} onClick={() => setSelected(i)}>{name}</button></li>)}</ol>
       <div className="prj-stage" role="status" aria-atomic="true"><strong>{project.nodes[selected][0]}</strong><p>{project.nodes[selected][1]}</p></div>
-      <a href={project.link || project.url}>{project.resource === 'Lab guide' ? 'Open Postman lab guide' : project.resource === 'Notes' ? 'Read lab notes' : project.resource === 'Demo page' ? 'Open browser demo' : 'Read project overview'} ↗</a>
+      <a href={project.link || project.url}>{project.resource === 'Notes' ? 'Read lab notes' : project.resource === 'Demo page' ? 'Open browser demo' : 'Read project overview'} ↗</a>
       {project.overview && <a href={project.overview}>Setup and tests ↗</a>}
       {project.source && <a href={project.source}>Source code ↗</a>}
     </div>
