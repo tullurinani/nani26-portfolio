@@ -131,7 +131,7 @@ try {
   await page.waitForSelector('#primary-nav a:focus');
   await page.keyboard.press('Control+k');
   await query.fill('resume');
-  assert.match(await page.locator('.results button').first().innerText(), /Download résumé/);
+  assert.match(await page.locator('.results button').first().innerText(), /Download Resume/);
   await escape();
   assert.ok(await focused(menu));
   await trigger.click();

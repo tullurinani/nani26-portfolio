@@ -10,25 +10,116 @@
     try { document.documentElement.dataset.theme = localStorage.getItem('nani-theme'); } catch {}
   </script>
   <style>
-    body { background:#fff8e9; color:#392f25; margin:0; font:1rem/1.6 system-ui; }
-    [data-theme=dark] body { background:#171e29; color:#fff8e9; }
-    main { max-width:36rem; margin:12vh auto; padding:1.5rem; }
-    h1 { font:clamp(2rem,8vw,4rem)/1.1 Georgia,serif; margin:.5em 0; }
-    nav { display:flex; flex-wrap:wrap; gap:.75rem; }
-    a { color:inherit; padding:.75rem 1rem; border:1px solid; border-radius:4px; }
-    a:focus-visible { outline:3px solid; outline-offset:4px; }
+    :root {
+      color-scheme: light;
+      --bg: #fcf6e8;
+      --ink: #35291f;
+      --muted: #675647;
+      --accent: #91421a;
+      --button-text: #fff8e9;
+      --line: #d6bfa6;
+      --glow: #f3dfcb;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #171e29;
+      --ink: #fff8e9;
+      --muted: #d3c6b7;
+      --accent: #ffad96;
+      --button-text: #261b1a;
+      --line: #655051;
+      --glow: #382c38;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      background: radial-gradient(ellipse at 75% 45%, var(--glow), transparent 55%), var(--bg);
+      color: var(--ink);
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+    header, main { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+    header { padding-block: 1.2rem; border-bottom: 1px solid var(--line); }
+    header a { font-weight: 750; letter-spacing: -.04em; }
+    header span { color: var(--accent); }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-content: center;
+      align-items: center;
+      gap: clamp(2rem, 7vw, 7rem);
+      padding-block: clamp(2rem, 8vh, 6rem);
+    }
+    h1 { margin: 0; font: clamp(2.5rem, 5.5vw, 5rem)/1.04 Georgia, serif; letter-spacing: -.055em; }
+    p { color: var(--muted); margin: 1rem 0 1.65rem; }
+    nav { display: flex; flex-wrap: wrap; gap: .65rem; }
+    a { color: inherit; text-decoration: none; }
+    nav a { padding: .65rem .9rem; border: 1px solid var(--line); border-radius: 6px; font-weight: 650; }
+    nav a:first-child { color: var(--button-text); background: var(--accent); border-color: var(--accent); }
+    a:hover { text-decoration: underline; text-underline-offset: .25em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .orbit {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      width: min(100%, 26rem);
+      aspect-ratio: 1;
+      justify-self: center;
+      color: var(--accent);
+      font: 600 clamp(4.5rem, 10vw, 8.5rem)/1 Georgia, serif;
+      letter-spacing: -.07em;
+    }
+    .orbit::before, .orbit::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 5%;
+      border: 1px dashed var(--line);
+      border-radius: 50%;
+    }
+    .orbit::after { inset: 16%; border-style: solid; }
+    .satellite { position: absolute; inset: 5%; }
+    .satellite::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 11px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: translate(-50%, -50%);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .satellite { animation: orbit 2.4s cubic-bezier(.2,.65,.4,1) both; }
+      .message { animation: arrive .55s ease-out both; }
+      @keyframes orbit { from { transform: rotate(-360deg); } }
+      @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+    }
+    @media (max-width: 44rem) {
+      body { background: radial-gradient(ellipse at 50% 28%, var(--glow), transparent 52%), var(--bg); }
+      main { grid-template-columns: 1fr; gap: 1.5rem; }
+      .orbit { grid-row: 1; width: min(65vw, 15rem); }
+    }
   </style>
 </head>
 <body>
+  <header><a href="/">Nani Tulluri<span>.</span></a></header>
   <main>
-    <strong>Nani Tulluri · 404</strong>
-    <h1>Page not found</h1>
-    <p>Check the address or continue to one of these sections.</p>
-    <nav aria-label="Portfolio">
-      <a href="/">Home</a>
-      <a href="/#projects">Projects</a>
-      <a href="/#notes">Learning notes</a>
-    </nav>
+    <div class="message">
+      <h1>Page not found</h1>
+      <p>Check the address or head back to the portfolio.</p>
+      <nav aria-label="Portfolio">
+        <a href="/">Back to Home</a>
+        <a href="/#projects">Projects</a>
+        <a href="/#notes">Learning notes</a>
+      </nav>
+    </div>
+    <div class="orbit" aria-hidden="true">404<span class="satellite"></span></div>
   </main>
 </body>
 </html>

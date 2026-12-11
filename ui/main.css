@@ -75,7 +75,7 @@ button:not(.primary):hover,.secondary:hover {
 .hero .hero-kicker {text-transform:none;letter-spacing:.015em;color:var(--muted);font-size:.85rem}
 .hero h1 {letter-spacing:-.07em}
 .section.wrap h2 {font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em}
-.hero-actions .secondary {border:0;background:transparent;text-decoration:underline;text-underline-offset:.35em}
+.hero-actions .secondary {border-radius:4px}
 .hero-actions .primary,.contact-form,.lab-console,.lab-skill-box {border-radius:4px}
 .site-foot {font-family:Georgia,serif}
 
