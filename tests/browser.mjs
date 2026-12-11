@@ -15,6 +15,8 @@ try {
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin !== 'http://localhost') return route.abort();
+    // Stub media responses to test the reveal independently of browser codecs.
+    if (url.pathname.startsWith('/assets/img/memories/')) return route.fulfill({status:204});
     const file = resolve(root, '.' + url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
     if (!file.startsWith(root.endsWith(sep) ? root : root + sep)) return route.abort();
     try {
@@ -33,7 +35,47 @@ try {
     await page.locator('dialog[open]').waitFor({state:'detached'});
   };
   await page.getByRole('heading',{name:/Nani Tulluri/}).waitFor();
-  assert.equal(await button('Are U Amulya?').count(), 0);
+  const surprise = button('Are U Amulya?');
+  await surprise.waitFor();
+  const love = page.getByRole('dialog',{name:'I Love youuu!🫠❤️'});
+  await surprise.click();
+  await page.getByRole('button',{name:'No',exact:true}).click();
+  const declined = page.getByRole('dialog',{name:'Sorry, you missed your chance!'});
+  await declined.waitFor();
+  assert.equal(await declined.locator('.love-rain').count(), 0);
+  await declined.waitFor({state:'detached'});
+  assert.ok(await focused(surprise));
+  await surprise.click();
+  await button('Yes').click();
+  const proposalDate = page.getByLabel('Our proposal date');
+  assert.equal(await page.locator('.love-memory, .love-rain').count(), 0);
+  await proposalDate.fill('2023-01-25');
+  await button('Verify date').click();
+  await page.getByRole('alert').getByText('Only Amulya knows this one. Try again 💕').waitFor();
+  assert.equal(await love.count(), 0);
+  await proposalDate.fill('2023-01-26');
+  await button('Verify date').click();
+  await love.waitFor();
+  assert.equal(await love.locator("h2").textContent(), "I Love youuu!🫠❤️");
+  assert.equal(await love.locator('.love-rain i').first().evaluate(el => el.getAnimations().length), 0);
+  await escape();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await surprise.click();
+  await button('Yes').click();
+  await proposalDate.fill('2023-01-26');
+  await button('Verify date').click();
+  await love.waitFor();
+  assert.equal(await love.locator('.love-rain i').first().evaluate(el => el.getAnimations().length), 1);
+  await love.locator('.love-memory video').waitFor({state:'attached'});
+  assert.equal(await love.locator('.love-memory img').count(), 18);
+  assert.equal(await love.locator('.love-memories').evaluate(el => getComputedStyle(el).zIndex), '3');
+  await love.getByRole('button', {name:'Stop animation'}).click();
+  assert.equal(await love.locator('.love-memories, .love-rain, video').count(), 0);
+  assert.ok(await focused(love.getByRole('button', {name:'Close'})));
+  await love.getByRole('button',{name:'Close'}).click();
+  assert.ok(await focused(surprise));
+  await page.emulateMedia({reducedMotion:'reduce'});
+
   assert.equal(await page.getByText('JSON API Lab', {exact:true}).count(), 0);
   const fallback = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:568}});
   try {
