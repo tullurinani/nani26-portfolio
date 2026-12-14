@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>For Amulya</title>
+  <link rel="stylesheet" href="./love.css">
+  <script defer src="./love.js"></script>
+</head>
+<body>
+  <main class="love-dialog">
+    <div id="effects" aria-hidden="true"></div>
+    <section class="love-card">
+      <div class="love-corners" aria-hidden="true"><span>✧</span><span>✧</span><span>✧</span><span>✧</span></div>
+      <div class="love-symbol" aria-hidden="true">
+        <span class="love-sparkle">✦</span>
+        <svg viewBox="0 0 32 30"><path fill="currentColor" d="M16 29C13 26 1 18 1 9.6 1 .7 11-2 16 5.4 21-2 31 .7 31 9.6 31 18 19 26 16 29Z"/></svg>
+        <span class="love-sparkle">✦</span>
+      </div>
+      <h1 tabindex="-1">Are U Amulya?</h1>
+      <div class="love-divider" aria-hidden="true">✧</div>
+      <div class="love-options" id="question">
+        <button id="yes">Yes</button>
+        <button id="no" data-dismiss>No</button>
+      </div>
+      <form class="love-date love-options" hidden>
+        <label for="date">Our proposal date</label>
+        <input type="date" id="date" required aria-describedby="error">
+        <p id="error" role="alert" hidden>Only Amulya knows this one. Try again 💕</p>
+        <button>Verify date</button>
+        <button type="button" data-dismiss id="cancel">Cancel</button>
+      </form>
+      <div class="love-options" id="finish" hidden>
+        <button id="close">Close</button>
+        <button class="love-stop" hidden>Stop animation</button>
+      </div>
+      <noscript>Enable JavaScript to open your surprise. <a href="/">Home</a></noscript>
+    </section>
+  </main>
+</body>
+</html>
