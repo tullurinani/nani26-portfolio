@@ -1,42 +1,52 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <base href="/">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <title>For Amulya</title>
-  <link rel="stylesheet" href="./love.css">
-  <script defer src="./love.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFF8E9">
+  <title>Nani Tulluri | IAM, Saviynt & Java Portfolio</title>
+  <meta name="description" content="Nani Tulluri, Trainee Software Engineer in Hyderabad. Explore interactive Saviynt EIC and SailPoint identity labs, Java projects and 14 IAM study notes.">
+  <link rel="canonical" href="https://nani26.shop/">
+  <meta property="og:title" content="Nani Tulluri | Personal Portfolio">
+  <meta property="og:description" content="Explore my Saviynt and SailPoint practice labs, Java and SQL study notes, and software projects.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nani26.shop/">
+  <meta property="og:image:alt" content="Nani Tulluri">
+  <meta property="og:image" content="https://nani26.shop/assets/img/nani-profile.png">
+  <link rel="icon" href="assets/img/favicon.svg">
+  <script>
+    try {
+      if (localStorage.getItem('nani-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+  </script>
+  <link rel="preload" as="image" href="./assets/img/nani-portrait.webp" fetchpriority="high">
+  <link rel="stylesheet" href="assets/build/main.css?v=621f02c6b203">
+
+  <style>
+    .fallback { max-width: 46rem; margin: 4rem auto; padding: 0 1.25rem; font: 1rem/1.6 system-ui; overflow-wrap:anywhere; }
+    .fallback h1 { font: 3rem Georgia, serif; }
+    .fallback a { display: block; width: fit-content; padding-block: .65rem; text-decoration: underline; color: inherit; }
+  </style>
 </head>
 <body>
-  <main class="love-dialog">
-    <div id="effects" aria-hidden="true"></div>
-    <section class="love-card">
-      <div class="love-corners" aria-hidden="true"><span>✧</span><span>✧</span><span>✧</span><span>✧</span></div>
-      <div class="love-symbol" aria-hidden="true">
-        <span class="love-sparkle">✦</span>
-        <svg viewBox="0 0 32 30"><path fill="currentColor" d="M16 29C13 26 1 18 1 9.6 1 .7 11-2 16 5.4 21-2 31 .7 31 9.6 31 18 19 26 16 29Z"/></svg>
-        <span class="love-sparkle">✦</span>
-      </div>
-      <h1 tabindex="-1">Are U Amulya?</h1>
-      <div class="love-divider" aria-hidden="true">✧</div>
-      <div class="love-options" id="question">
-        <button id="yes">Yes</button>
-        <button id="no" data-dismiss>No</button>
-      </div>
-      <form class="love-date love-options" hidden>
-        <label for="date">Our proposal date</label>
-        <input type="date" id="date" required aria-describedby="error">
-        <p id="error" role="alert" hidden>Only Amulya knows this one. Try again 💕</p>
-        <button>Verify date</button>
-        <button type="button" data-dismiss id="cancel">Cancel</button>
-      </form>
-      <div class="love-options" id="finish" hidden>
-        <button id="close">Close</button>
-        <button class="love-stop" hidden>Stop animation</button>
-      </div>
-      <noscript>Enable JavaScript to open your surprise. <a href="/">Home</a></noscript>
-    </section>
-  </main>
+  <div id="root"><main class="fallback">
+    <h1>Nani Tulluri</h1>
+    <p>Trainee Software Engineer in Hyderabad, India. I work with Saviynt EIC, SailPoint IdentityIQ, Java and SQL.</p>
+    <nav aria-label="Projects and labs">
+      <a href="projects/resume-analyzer/">Resume Analyzer</a>
+      <a href="projects/driver-drowsiness-detection/">Driver Drowsiness Detection</a>
+      <a href="projects/paddy-crop-disease-detection/">Paddy Crop Disease Detection</a>
+      <a href="https://github.com/tullurinani/nani26-portfolio/blob/main/docs/learning/saviynt-rules-engineering.md">Saviynt rules lab notes</a>
+      <a href="https://github.com/tullurinani/nani26-portfolio/blob/main/docs/learning/sailpoint-application-onboarding.md">SailPoint onboarding lab notes</a>
+    </nav>
+    <a download="Nani-Tulluri-Resume.pdf" href="assets/Nani-Tulluri-Resume.pdf">Download Resume (PDF)</a>
+    <a href="mailto:tullurinani26@gmail.com">Email me</a>
+    <noscript>Enable JavaScript for interactive labs and note search.</noscript>
+  </main></div>
+  <script type="module" src="./assets/build/portfolio.js?v=8186369f9001"></script>
 </body>
 </html>

@@ -13,3 +13,8 @@ for (const file of ['main.css','portfolio.js']) {
   html = html.replace(pattern, path + '?v=' + version);
 }
 if (html !== original) await writeFile(index, html);
+
+// Use the same portfolio assets and fallback links on the secondary page.
+const secondary = html.replace('<head>', '<head>\n  <base href="/">\n  <meta name="robots" content="noindex,nofollow,noarchive">')
+  .replace(/  <script>\s+if \(window.self[\s\S]*?<\/script>\n/, '');
+await writeFile(new URL('../amulya/index.html', import.meta.url), secondary);
