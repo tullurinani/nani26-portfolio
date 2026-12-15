@@ -45,6 +45,18 @@ class PortfolioSmokeTests(unittest.TestCase):
                 pending.append(dependency)
         self.assertGreater(len(visited), 1, 'Expected a split production bundle')
 
+    def test_secondary_entry(self):
+        home = (ROOT / 'index.html').read_text(encoding='utf-8')
+        page = (ROOT / 'amulya/index.html').read_text(encoding='utf-8')
+        self.assertIn('<base href="/">', page)
+        self.assertIn('<meta name="robots" content="noindex,nofollow,noarchive">', page)
+        self.assertNotRegex(page, r'googletagmanager|window\.gtag|window\.dataLayer')
+        self.assertNotIn('/amulya/', (ROOT / 'sitemap.xml').read_text(encoding='utf-8'))
+        entries = r'(?:src|href)="(\.?/?assets/build/[^"]+)"'
+        expected = re.findall(entries, home)
+        self.assertEqual(len(expected), 2)
+        self.assertCountEqual(re.findall(entries, page), expected)
+
     def test_complete_library(self):
         text = (ROOT / "ui/notes-data.js").read_text()
         self.assertIn('searchNotes', text)
