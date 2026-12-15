@@ -33,6 +33,11 @@ class PortfolioSmokeTests(unittest.TestCase):
                 continue
             visited.add(path)
             source = path.read_text(encoding='utf-8')
+            # Vite lists async CSS in its preload map, outside import statements.
+            for css in re.findall(r'''["']\./([^"']+\.css)["']''', source):
+                stylesheet = path.parent / css
+                self.assertTrue(stylesheet.is_file(), f'{path.name} needs {css}')
+                self.assertGreater(stylesheet.stat().st_size, 0, css)
             for item in re.findall(r"""(?:from\s*|import\s*\(?\s*)["']\./([^"']+\.js)["']""", source):
                 dependency = path.parent / item
                 self.assertTrue(dependency.is_file(), f'{path.name} needs {item}')
