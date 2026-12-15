@@ -269,3 +269,67 @@
   .love-dialog:has(.love-stop) .love-card { padding-block-end: clamp(1.55rem, 6vw, 3rem); }
   .love-stop { display: none; }
 }
+
+.night {position:fixed;inset:0;background:radial-gradient(ellipse at 80% 76%,#ffb99388,transparent 45%),linear-gradient(#080e29,#352654 45%,#c67598 75%,#ffc997);overflow:hidden;pointer-events:none}
+.night svg {position:absolute;bottom:0;height:45%;left:-3%;width:106%;transition:translate .6s ease-out}
+.love-dialog .night svg {width:106%}
+.moon {position:absolute;top:10%;right:15%;width:clamp(50px,8vw,120px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 68% 40%,#fffcf1,#ffdda8);box-shadow:0 0 50px #ffdeb799,0 0 125px #ffcc914d}
+.stars {position:absolute;inset:0 -3%;transition:translate 1s}
+.stars i {position:absolute;width:2px;height:2px;background:#fff;border-radius:100%;box-shadow:0 0 7px 1px #ffd9f3}
+.stars i:nth-child(5n) {width:4px;height:4px}
+.wing {position:absolute;left:15%;top:54%;perspective:180px;rotate:-23deg}
+.wing.second {left:83%;top:63%;rotate:26deg;scale:.7}
+.wing:before,.wing:after {content:'';position:absolute;width:22px;height:30px;background:linear-gradient(55deg,#efa1c8,#fff3ce);border-radius:80% 10% 100% 15%;transform-origin:left bottom;box-shadow:0 0 22px #ffb0cb80}
+.wing:after {scale:-1 1}
+.love-dialog .love-card {background:linear-gradient(145deg,#35264fdd,#1c1838e8);color:#fff4ed;backdrop-filter:blur(20px);border-color:#ffe4cb66}
+.love-card .love-symbol {background:radial-gradient(#ffebdf,#ffb9cf);color:#9b194d}
+.love-card :is(.love-divider,.love-sparkle) {color:#ffdfa9}
+.love-date [role=alert]{color:#ffd4de}
+.love-card .love-options button:focus-visible {outline-color:#fff3bf}
+.love-card[data-celebrating] {padding:1.3rem 1rem;max-width:34rem}
+.love-card[data-celebrating] :is(.love-symbol,.love-divider) {display:none}
+.love-card[data-celebrating] h2 {font-size:clamp(1.6rem,4.8dvh,2.75rem)}
+.love-emojis {display:inline-block;font-size:.78em;margin-left:.2em}
+.album {margin:1rem 0 .7rem}
+.prints {position:relative;overflow:clip;perspective:850px;display:grid;place-items:center;touch-action:pan-y pinch-zoom;height:clamp(140px,35dvh,350px)}
+.print {position:absolute;display:grid;place-items:center;width:min(64%,27dvh);height:100%;padding:5px;background:#fff3;border:1px solid #fff9;border-radius:12px;box-shadow:0 15px 28px #10072277;transition:transform .5s,opacity .5s}
+.print img,.print video {width:100%;height:100%;inset:0;position:absolute;border-radius:12px;padding:5px;object-fit:contain}
+.print[data-offset="-1"] {transform:translateX(-34%) rotateY(35deg) rotateZ(-10deg) translateZ(-90px);opacity:.63}
+.print[data-offset="1"] {transform:translateX(34%) rotateY(-35deg) rotateZ(10deg) translateZ(-90px);opacity:.63}
+.album-nav,.constellation {display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:.7rem}
+.album-nav {font:1rem monospace}
+.album-nav button {width:44px;height:44px;border:1px solid #fff5;border-radius:50%;font-size:1.3rem}
+.constellation {gap:0;flex-wrap:wrap;margin:.4rem auto 0}
+.constellation button {width:25px;height:28px;color:#dec4e2}
+.constellation button[aria-pressed=true]{color:#ffe08b;text-shadow:0 0 12px #ffb654;font-size:1.35rem}
+.love-dialog .album button:hover,.love-dialog .album button:focus-visible,.love-dialog .love-stop:hover {background:#553566;color:white;outline-color:white}
+.love-memory {width:clamp(62px,10vw,122px);border-radius:8px;background:#fff8;backdrop-filter:blur(5px)}
+@media(max-width:560px){
+  .love-card[data-celebrating] {padding-inline:.7rem}
+  .print {width:min(56%,27dvh)}
+  .love-dialog[open] {padding:.75rem}
+  .constellation {max-width:255px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .love-dialog:not([data-still]) .stars {translate:var(--pan,0) 0}
+  .love-dialog:not([data-still]) .night svg {translate:calc(-1 * var(--pan,0px)) 0}
+  .love-dialog:not([data-still]) .stars i {animation:shine 1.5s ease alternate 3}
+  .love-dialog:not([data-still]) .night use {transform-origin:50% 100%;transform-box:fill-box;animation:sway 2s ease-in-out 2}
+  .love-dialog:not([data-still]) .wing {animation:fly 4.5s ease-in-out both}
+  .love-dialog:not([data-still]) .wing:before,.love-dialog:not([data-still]) .wing:after {animation:flutter .24s ease-in-out alternate 18}
+  .prints {animation:arrive-print .8s ease-out both}
+  @keyframes shine {to {opacity:.24}}
+  @keyframes sway {50%{transform:rotate(12deg)}}
+  @keyframes fly {50% {translate:3vw -16vh;rotate:16deg}}
+  @keyframes flutter {to {transform:rotateY(74deg)}}
+  @keyframes arrive-print {from {opacity:0;transform:perspective(650px) translateZ(-160px) rotateX(24deg)}}
+}
+
+.love-dialog .album-nav button {touch-action:manipulation}
+.love-card[data-celebrating] .love-options .love-stop {position:static;transform:none}
+.love-dialog:has(.love-stop) .love-card[data-celebrating] {padding-bottom:1.3rem}
+@media(max-height:630px) {
+ .love-card[data-celebrating] .album {margin:.45rem 0}
+ .love-card[data-celebrating] .album-nav {margin-top:.35rem}
+ .love-card[data-celebrating] .love-options {gap:.25rem}
+}

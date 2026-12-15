@@ -22,8 +22,9 @@ export default defineConfig({
       input: 'ui/main.jsx',
       output: {
         entryFileNames: 'portfolio.js',
-        assetFileNames: '[name][extname]',
+        assetFileNames: asset => asset.names.includes('main.css') ? '[name][extname]' : '[name]-[hash][extname]',
         manualChunks: id => {
+          if (id.endsWith('/ui/useModal.js')) return 'modal';
           if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id) || id.includes('commonjsHelpers')) return 'react';
         }
       }

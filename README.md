@@ -7,6 +7,7 @@ Personal portfolio of Nani Tulluri — Trainee Software Engineer focused on Iden
 ## Website sections
 
 - **About:** professional introduction and education.
+- **IAM lab** follows a fictional employee through twelve decisions. Try allowing competing payment roles, then block the conflict.
 - **Experience:** current Trainee Software Engineer role and IAM learning focus.
 - **Skills:** IAM / IGA, Java, integration, database and development tools.
 - **Projects:** academic projects and hands-on IAM labs.
@@ -39,6 +40,8 @@ After building, run `python -m http.server 8000` from the repository root and op
 This is a static portfolio hosted with GitHub Pages. It does not include a server-side admin system or a shared content database.
 
 ## Testing visitor features
+
+The default palette is dark. A saved light preference takes precedence. Audio cues start disabled each visit. Use the numbered controls at `/#atlas` to jump between decisions. The browser tests check that the public page never requests the optional personal gallery. A static site cannot restrict access to deployed media with a client-side prompt. Keep confidential data out of the published tree.
 
 - Open [the JML note](https://nani26.shop/#notes/jml) directly and close it to return to the notes section. Use **Copy note link** to share a note without query parameters. When adding notes, keep existing IDs and bookmarks aligned in `ui/notes-data.js` and `ui/NoteLinks.js`.
 - Use **Ctrl+K** or **Cmd+K** to find a project by technology. Try `resume` to find the PDF.

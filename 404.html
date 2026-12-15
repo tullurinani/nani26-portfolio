@@ -7,28 +7,28 @@
   <title>Page not found | Nani Tulluri</title>
   <link rel="icon" href="/assets/img/favicon.svg">
   <script>
-    try { document.documentElement.dataset.theme = localStorage.getItem('nani-theme'); } catch {}
+    try { document.documentElement.dataset.theme = localStorage.getItem('nani-theme') || 'dark'; } catch {}
   </script>
   <style>
     :root {
       color-scheme: light;
-      --bg: #fcf6e8;
-      --ink: #35291f;
-      --muted: #675647;
-      --accent: #91421a;
-      --button-text: #fff8e9;
-      --line: #d6bfa6;
-      --glow: #f3dfcb;
+      --bg: #f1f7fc;
+      --ink: #101b31;
+      --muted: #455874;
+      --accent: #00685e;
+      --button-text: #ffffff;
+      --line: #bacade;
+      --glow: #cff4f1;
     }
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg: #171e29;
-      --ink: #fff8e9;
-      --muted: #d3c6b7;
-      --accent: #ffad96;
-      --button-text: #261b1a;
-      --line: #655051;
-      --glow: #382c38;
+      --bg: #070e1c;
+      --ink: #ffffff;
+      --muted: #aabed5;
+      --accent: #70f3d1;
+      --button-text: #070e1c;
+      --line: #293b56;
+      --glow: #103c49;
     }
     * { box-sizing: border-box; }
     body {

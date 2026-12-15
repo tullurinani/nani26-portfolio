@@ -1,11 +1,12 @@
 import React, { Component, useEffect, useMemo, useRef, useState } from "react";
 import "./hero-art.css";
+import {Halo,Sound} from "./Orbit";
 
 const nodes = [
-  { label: "Identity", pos: [-1.87, .51, .05], color: "#bd6f55", shape: "octahedron" },
-  { label: "Account", pos: [1.93, -.10, -.12], color: "#799383", shape: "cube" },
-  { label: "Entitlement", pos: [-1.34, -1.26, .38], color: "#be9a56", shape: "octahedron" },
-  { label: "Application", pos: [1.25, -1.29, -.28], color: "#af7947", shape: "cube" },
+  { label: "Identity", pos: [-1.87, .51, .05], color: "#4ee3cd", shape: "octahedron" },
+  { label: "Account", pos: [1.93, -.10, -.12], color: "#a399ff", shape: "cube" },
+  { label: "Entitlement", pos: [-1.34, -1.26, .38], color: "#80abff", shape: "octahedron" },
+  { label: "Application", pos: [1.25, -1.29, -.28], color: "#65f7dc", shape: "cube" },
 ];
 const hubs = [[0,-.73,.18], [-.3,1.62,-.48]];
 const links = [[0,4],[1,4],[2,4],[3,4],[0,5],[1,5],[2,3]];
@@ -44,6 +45,16 @@ function loadRenderer() {
         function Network({input, light}) {
           const group = useRef();
           const particles = useRef([]);
+          const field = useRef();
+          // Fibonacci sphere, one draw call and no per-frame geometry allocation.
+          const dust = useMemo(() => {
+            const xyz = new Float32Array(480 * 3);
+            for(let i=0;i<480;i++){
+              const y=1-2*(i+.5)/480, r=Math.sqrt(1-y*y), a=i*2.399963;
+              xyz.set([2.24*r*Math.cos(a),2.24*y,1.28*r*Math.sin(a)],i*3);
+            }
+            return xyz;
+          },[]);
           const markers = useRef([]);
           const hovered = useRef(-1);
           const elapsed = useRef(0);
@@ -64,7 +75,9 @@ function loadRenderer() {
             const smooth = 1 - Math.exp(-4*dt);
             // Keep the four labeled nodes in frame as viewport proportions change.
             const distance = Math.max(5.9, 6.3 * size.height / size.width);
-            camera.position.z = distance + motion.scroll * .65;
+            camera.position.z = distance + motion.scroll * .65 + Math.exp(-time*2.6)*1.5;
+            field.current.rotation.y = time*.055 + group.current.rotation.y * 3;
+            field.current.rotation.x = group.current.rotation.x * 4;
             camera.position.x += (motion.x * .10 - camera.position.x) * smooth;
             camera.position.y += (motion.scroll * .28 - camera.position.y) * smooth;
             camera.lookAt(0,0,0);
@@ -85,9 +98,13 @@ function loadRenderer() {
             });
           });
           return <group ref={group}>
+            <points ref={field}>
+              <bufferGeometry><bufferAttribute attach="attributes-position" args={[dust,3]}/></bufferGeometry>
+              <pointsMaterial size={.017} color={light?'#17629d':'#7af5e2'} transparent opacity={.74} depthWrite={false}/>
+            </points>
             {paths.map((path,i) => <group key={i}>
-              <Line points={path} lineWidth={1.15} color={light ? "#687082" : "#b2afaa"} opacity={light ? .55 : .52} transparent/>
-              <mesh ref={el => { particles.current[i] = el; }}><sphereGeometry args={[.028,8,6]}/><meshBasicMaterial color={light ? "#913e32" : "#efac97"}/></mesh>
+              <Line points={path} lineWidth={1.15} color={light ? "#687082" : "#84b5ff"} opacity={light ? .55 : .52} transparent/>
+              <mesh ref={el => { particles.current[i] = el; }}><sphereGeometry args={[.028,8,6]}/><meshBasicMaterial color={light ? "#00685e" : "#74f4d7"}/></mesh>
             </group>)}
             {nodes.map(({pos,label},i) => <group key={label} position={pos}>
               <mesh position={[0,0,0]} onPointerOver={() => { hovered.current=i; }} onPointerOut={() => { hovered.current=-1; }}>
@@ -201,7 +218,7 @@ export default function HeroArt({light = false}) {
   const active = playing && allowed && Renderer && !failed;
   return <div ref={root} className={"nt-art" + (light ? " nt-art-light" : "")}
     onPointerMove={event => {
-      if (!active || event.pointerType==="touch") return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches || event.pointerType==="touch") return;
       const box=root.current.getBoundingClientRect();
       tilt((event.clientX-box.left)/box.width*2-1,(event.clientY-box.top)/box.height*2-1);
     }} onPointerLeave={() => tilt(0,0)}>
@@ -214,9 +231,9 @@ export default function HeroArt({light = false}) {
       }}>{playing ? 'Stop 3D' : 'Play 3D'}</button>}
       <span role="status">{failed ? '3D unavailable' : playing && !ready ? 'Loading…' : ''}</span>
     </div>}
-    <div className="nt-aura"/><div className="nt-grid"/>
+    <Sound/><div className="nt-aura"/><div className="nt-grid"/>
     <div className="nt-board" role="img" aria-label="Nani Tulluri surrounded by an identity access network connecting identity, account, entitlement and application nodes.">
-      <div className="nt-scope"/><div className="nt-scope-inner"/>
+      <Halo/><div className="nt-scope"/><div className="nt-scope-inner"/>
       {(!active || !ready) && <Blueprint/>}
       {active && <div className="nt-canvas" aria-hidden="true"><Renderer input={input} visible={visible} light={light} onReady={() => setReady(true)} onFailure={() => setFailed(true)}/></div>}
       <div className="nt-id">

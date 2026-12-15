@@ -73,6 +73,73 @@ function FallingMemories() {
   </div>;
 }
 
+function Sky(){
+  return <div className="night" aria-hidden="true">
+    <div className="stars">{Array.from({length:112},(_,i)=><i key={i} style={{
+      left:(i*61.8%100)+'%',top:(i*i*7.33%74)+'%',animationDelay:-(i%8)/3+'s'
+    }}/>)}</div>
+    <div className="moon"/>
+    <svg viewBox="0 0 1440 450" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="lake" x2="0" y2="1"><stop stopColor="#dc97b0"/><stop offset="1" stopColor="#191536"/></linearGradient>
+        <g id="flower"><path d="M0 0 Q-18 30 3 100" stroke="#6787a1" strokeWidth="2" fill="none"/>
+          {Array.from({length:7},(_,i)=><ellipse key={i} cy="-11" rx="6" ry="12" fill="#ffb5ce" opacity=".84" transform={'rotate('+i*360/7+')'}/>)}
+          <circle r="5" fill="#ffeabd"/>
+        </g>
+      </defs>
+      <path fill="#775488" d="M0 30L115 138 205 82 452 211 650 166 926 199 1241 74 1440 194V450H0Z"/>
+      <path fill="#503d71" d="M0 50L185 195 290 160 645 278 840 245 965 258 1138 173 1230 204 1440 72V450H0Z"/>
+      <path fill="url(#lake)" d="M0 278H1440V450H0Z"/>
+      {Array.from({length:25},(_,i)=><path key={i} stroke="#ffe3cd" opacity=".35" strokeWidth="2" d={'M'+(1120+45*Math.sin(i))+' '+(280+i*6)+'h'+(40+i*3)}/>)}
+      <path fill="#191831" d="M0 151Q80 250 365 289L240 313Q435 347 645 450H0ZM1440 195Q1350 280 1030 302L1300 317Q1210 365 882 450H1440Z"/>
+      {Array.from({length:38},(_,i)=><use key={i} href="#flower" x={i%2?1440-i*10:i*10} y={365+65*Math.sin(i*12)*Math.cos(i*.4)+i*.9}/>)}
+    </svg>
+    <div className="wing"/><div className="wing second"/>
+  </div>
+}
+
+function Gallery({onBrowse}){
+  const [index,select]=useState(0);
+  const [broken,fail]=useState(false);
+  const start=useRef(null);
+  function move(to){
+    onBrowse();
+    fail(false);
+    select((to+memories.length)%memories.length);
+  }
+  return <div className="album" role="group" aria-label="Our memories" onKeyDown={e=>{
+    if(e.target.tagName==='VIDEO') return;
+    if(e.key==='ArrowLeft') move(index-1);
+    if(e.key==='ArrowRight') move(index+1);
+  }}>
+    <div className="prints" onTouchStart={e=>start.current=e.touches[0].clientX}
+      onTouchEnd={e=>{
+        if(start.current===null) return;
+        const dx=e.changedTouches[0].clientX-start.current;
+        if(Math.abs(dx)>45)move(index-Math.sign(dx));
+        start.current=null;
+      }}>
+      {[-1,1,0].map(offset=>{
+        const id=(index+offset+memories.length)%memories.length;
+        const src='./amulya/memories/'+memories[id];
+        return <div className="print" key={id} data-offset={offset} aria-hidden={!!offset}>
+          {broken&&!offset ? <span>Memory unavailable</span> : memories[id]==='clip' ?
+            offset ? <span>▶</span> : <video src={src+'.mp4'} aria-label="Our video" playsInline muted controls preload="metadata" onError={()=>fail(true)}/> :
+            <img src={src+'.webp'} alt={offset?'':'Our memory '+(id+1)} onError={offset?undefined:()=>fail(true)}/>}
+        </div>
+      })}
+    </div>
+    <div className="album-nav">
+      <button aria-label="Previous memory" onClick={()=>move(index-1)}>←</button>
+      <span aria-live="polite">{index+1} / {memories.length}</span>
+      <button aria-label="Next memory" onClick={()=>move(index+1)}>→</button>
+    </div>
+    <div className="constellation" aria-label="Memory constellation" role="group">
+      {memories.map((id,i)=><button key={id} aria-label={'Memory '+(i+1)} aria-pressed={index===i} onClick={()=>move(i)}>✦</button>)}
+    </div>
+  </div>
+}
+
 function Surprise({close}) {
   const dialog = useRef(null);
   const closeButton = useRef(null);
@@ -99,9 +166,14 @@ function Surprise({close}) {
     const timer = window.setTimeout(close, 2200);
     return () => window.clearTimeout(timer);
   }, [no, close]);
-  return <dialog ref={dialog} className="love-dialog" aria-labelledby="love-title"
+  return <dialog ref={dialog} className="love-dialog" data-still={effectsStopped||undefined}
+    onPointerMove={e=>{
+      if(e.pointerType!=='mouse'||effectsStopped)return;
+      e.currentTarget.style.setProperty('--pan', (e.clientX/innerWidth-.5)*24+'px');
+    }} aria-labelledby="love-title"
     onCancel={event => { event.preventDefault(); close(); }}
     onClick={event => { if (event.target === dialog.current) close(); }}>
+    <Sky/>
     {yes && !effectsStopped && <><Hearts/><FallingMemories/></>}
     <div className="love-card" data-celebrating={yes || undefined}>
       <div className="love-corners" aria-hidden="true"><span>✧</span><span>✧</span><span>✧</span><span>✧</span></div>
@@ -110,6 +182,7 @@ function Surprise({close}) {
       </div>
       <h2 id="love-title" aria-live="polite" aria-label={yes ? "I Love youuu!🫠❤️" : undefined}>{yes ? <>I Love youuu!<span className="love-emojis" aria-hidden="true">🫠❤️</span></>  : no ? 'Sorry, you missed your chance!' : checkingDate ? 'When did I proposed?' : 'Are U Amulya?'}</h2>
       <div className="love-divider" aria-hidden="true">✧</div>
+      {yes && <Gallery onBrowse={()=>setEffectsStopped(true)}/>}
       {checkingDate && <form className="love-date love-options" onSubmit={verifyDate}>
         <label htmlFor="love-date">Our proposal date</label>
         <input id="love-date" type="date" name="proposalDate" required autoFocus
