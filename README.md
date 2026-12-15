@@ -52,7 +52,7 @@ The default palette is dark. A saved light preference takes precedence. Audio cu
 
 - Search the notes for `#JDBC`. Open the first match, step through the filtered notes with **Next note**, then press Escape. Focus should return to the row you opened and the filter should remain.
 - In the command palette, press Up to reach the final result and Down to return to the search field. Type a different query and confirm the first visible result matches the action Enter runs.
-- With JavaScript disabled, reload the homepage. All six project resources and the résumé should be reachable. The driver project overview links to the live demo, which requires JavaScript.
+- With JavaScript disabled, reload the homepage. Check that each project has a fallback link and that the résumé downloads. The fallback currently includes three project overviews and two IAM lab notes. The driver project overview links to the live demo, which requires JavaScript.
 
 ## Verification before publishing
 
@@ -60,5 +60,5 @@ Build before running the suite after source changes. The release tests compare t
 
 - Run `npm test` with Python 3 and Node.js 22.12 or newer. The tests resolve local links, check sitemap pages and exercise note search and the demo with simulated camera streams. No hardware or model downloads are required.
 - After the production build, run `npm run test:browser`. Set `CHROME_PATH` to the absolute path of a local Chrome or Chromium executable, or install the bundled browser with `npx playwright-core install chromium`. The test serves files from the checkout inside Chromium, blocks external requests and uses synthetic contact fields. It opens each note and architecture dialog and tests mobile keyboard navigation without sending email.
-- For React or bundled CSS changes, build with `npm run build` and review the generated files in `assets/build/`. The postbuild script hashes each entry file and updates its version in `index.html` automatically. Commit the updated HTML with the bundles. Keep old imports working until the new assets are available.
+- For React or bundled CSS changes, build with `npm run build` and review the generated files in `assets/build/`. The postbuild script hashes each entry file and updates its version in `index.html` automatically. It also regenerates `amulya/index.html` with the same asset versions, root-relative resolution, no indexing and no analytics. Include both HTML files and any new hashed JavaScript and CSS chunks in the release. Commit the updated HTML with the bundles. Keep old imports working until the new assets are available.
 - The project overviews, demo and error page are served directly from the repository. Test those files with the static server. Check the site after publishing, including a direct visit to a project URL and a return to the homepage.
