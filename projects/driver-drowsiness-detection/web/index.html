@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b17">
+  <meta name="description" content="Browser-based driver drowsiness demo. Camera processing runs locally in your browser.">
+  <link rel="canonical" href="https://nani26.shop/projects/driver-drowsiness-detection/web/">
+  <link rel="icon" href="/assets/img/favicon.svg">
+  <title>Driver Alert · Browser Demo</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <a class="skip-demo" href="#controls">Skip to camera controls</a>
+    <header class="topbar">
+      <a class="brand" href="/"><span class="mark">N26</span><span>NANI26 / LIVE DEMO</span></a>
+      <a class="back" href="../">Project overview ↗</a>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">COMPUTER VISION · BROWSER DEMO</p>
+      <h1>Eye-closure <span>demo</span></h1>
+      <p class="lede">A browser-based demonstration that checks facial landmarks and prolonged eye closure using your camera. Try it while seated and stationary.</p>
+    </section>
+
+    <noscript><p>This demo requires JavaScript. <a href="../">Read the project overview</a> for setup instructions.</p></noscript>
+    <section class="workspace" aria-label="Drowsiness detection demo">
+      <div class="camera-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LIVE CAMERA</p><h2>Camera preview</h2></div>
+          <span class="live-pill"><span class="live-dot"></span><span id="cameraLabel">Camera off</span></span>
+        </div>
+        <div class="camera-frame">
+          <video aria-label="Mirrored camera preview" id="video" autoplay muted playsinline></video>
+          <div class="camera-placeholder" id="placeholder">
+            <div class="camera-icon" aria-hidden="true">◎</div>
+            <strong>Your camera preview will appear here</strong>
+            <span>Start the demo and allow camera access when your browser asks.</span>
+          </div>
+          <div class="camera-state" id="cameraState">WAITING FOR CAMERA</div>
+        </div>
+        <p class="privacy" id="demo-limit">Use only while seated and stationary. This demo can miss events or give false alerts. Never use it while driving.</p>
+        <div class="controls" id="controls" tabindex="-1">
+          <button id="startBtn" disabled aria-describedby="demo-limit privacy" class="primary">Start camera demo</button>
+          <button id="stopBtn" class="secondary" disabled>Stop</button>
+        </div>
+        <label class="sound-setting"><input type="checkbox" id="soundEnabled" checked> Sound an alert for prolonged eye closure</label>
+        <p class="privacy" id="privacy">Starting the demo downloads MediaPipe from jsDelivr and the model from Google. Camera frames are analysed in this browser and are not uploaded to this site. Switching tabs stops the camera. Start it again when you return.</p>
+      </div>
+
+      <aside class="status-panel">
+        <p class="eyebrow">DETECTION STATUS</p>
+        <div class="status-orb" aria-hidden="true" id="statusOrb"><span>●</span></div>
+        <div role="status" aria-atomic="true">
+          <h2 id="statusTitle">Not started</h2>
+          <p class="status-copy" id="statusCopy">Start the camera to initialise the face landmark model.</p>
+        </div>
+        <div class="timer-box">
+          <span>Continuous eye-closure time</span>
+          <strong id="timer">0.0s</strong>
+        </div>
+        <div class="metrics">
+          <div><span>Alerts this session</span><strong id="alertCount">0</strong></div>
+          <div><span>Detection threshold</span><strong>1.8 sec</strong></div>
+        </div>
+        <p class="model-note" id="modelStatus">Model not loaded</p>
+      </aside>
+    </section>
+
+    <section class="details">
+      <article><span class="number">01</span><h3>Face landmarks</h3><p>MediaPipe Face Landmarker estimates facial landmarks and eye-blink blendshape scores in the browser.</p></article>
+      <article><span class="number">02</span><h3>Closed-eye timer</h3><p>A short blink does not trigger an alert. The timer watches for continuous closure lasting at least 1.8 seconds.</p></article>
+      <article><span class="number">03</span><h3>Advisory alert</h3><p>The warning appears once per episode. Sound depends on the checkbox and browser audio settings. Reopening your eyes resets the timer.</p></article>
+    </section>
+
+    <div class="warning">
+      <strong>Safety notice</strong>
+      <p>This is an educational demonstration, not a certified driver-monitoring system. It can produce false positives and missed detections. Test only while stationary. Never use a phone or this demo while driving, and never rely on it to prevent an accident.</p>
+    </div>
+    <footer>© <span id="year"></span> Nani Tulluri · <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker" target="_blank" rel="noopener noreferrer">MediaPipe Face Landmarker documentation</a></footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

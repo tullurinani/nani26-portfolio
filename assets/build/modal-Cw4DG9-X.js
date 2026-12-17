@@ -1,0 +1,1 @@
+import{r as c}from"./react-CEfvrhKf.js";function u(r,o){c.useLayoutEffect(()=>{const e=r.current,t=document.activeElement;return e.showModal(),o&&e.querySelector(o)?.focus({preventScroll:!0}),()=>{e.open&&e.close(),t?.isConnected&&t!==document.body&&t.focus({preventScroll:!0})}},[r,o])}export{u};
